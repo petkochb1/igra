@@ -12,7 +12,7 @@ var P = {
   4:  { n: 'Ada Ciganlija', s: 0, p: 4, a: 'ada', x: 350, y: 412, f: 'Nekada je bila pravo rečno ostrvo, a danas je poluostrvo.' },
   6:  { n: 'Skadarlija', s: 1, p: 5, a: 'skadarlija', x: 1120, y: 412, f: 'Čuvena boemska ulica sa kaldrmom. Tu je živeo pesnik Đura Jakšić.' },
   7:  { n: 'Knez Mihailova', s: 1, p: 5, a: 'knez', x: 620, y: 274, f: 'Pešačka ulica nazvana po knezu Mihailu Obrenoviću.' },
-  9:  { n: 'Zemunski kej', s: 1, p: 6, a: 'kej', x: 130, y: 412, f: 'Šetalište pored Dunava. Iznad njega je kula na Gardošu iz 1896. godine.' },
+  9:  { n: 'Zemun', s: 1, p: 6, a: 'kej', x: 130, y: 412, f: 'Stari grad na Dunavu. Iznad krovova je kula na Gardošu iz 1896. godine.' },
   11: { n: 'Zoo-vrt', s: 2, p: 7, a: 'zoo', x: 890, y: 412, f: 'Aligator Muja stigao je ovde još 1937. godine.' },
   13: { n: 'Muzej Nikole Tesle', s: 2, p: 7, a: 'tesla', x: 190, y: 274, f: 'Čuva Tesline lične stvari, pisma i modele njegovih izuma.' },
   14: { n: 'Planetarijum', s: 2, p: 8, a: 'planet', x: 850, y: 274, f: 'Zvezde se gledaju u zgradi starog turskog kupatila, hamama.' },
@@ -29,7 +29,7 @@ var SPEC = {
   2: { n: 'Posao', t: '', e: '💼', c: '#0d7a72' }, 10: { n: 'Posao', t: '', e: '💼', c: '#0d7a72' }, 17: { n: 'Posao', t: '', e: '💼', c: '#0d7a72' },
   5: { n: 'Iznena-đenje', t: '', e: '🎁', c: '#6a3fb0' }, 15: { n: 'Iznena-đenje', t: '', e: '🎁', c: '#6a3fb0' }
 };
-var JOBS = { math: 'Kasir u prodavnici', odd: 'Detektiv', echo: 'Muzičar', quiz: 'Turistički vodič', word: 'Novinar', eye: 'Čuvar parka', katch: 'Golman', maze: 'Dostavljač', guide: 'Vodič i vozač', train: 'Mašinovođa', act: 'Glumac' };
+var JOBS = { math: 'Kasir u prodavnici', odd: 'Detektiv', echo: 'Muzičar', quiz: 'Turistički vodič', word: 'Novinar', eye: 'Čuvar parka', katch: 'Golman', maze: 'Dostavljač', train: 'Mašinovođa', act: 'Glumac' };
 
 /* ---------- crteži (100 × 100) ---------- */
 var tree = function (x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-4 0h8v-20h-8z" fill="#7a4a24"/><circle cy="-34" r="20" fill="' + (c || '#2f9455') + '"/><circle cx="-7" cy="-40" r="8" fill="#57b96f"/></g>'; };
@@ -52,7 +52,6 @@ var ART = {
   avala: '<path d="M0 100q50-40 100 0z" fill="#2f8a4a"/><path d="M48 68L30 94M52 68l18 26M50 68v26" stroke="#cfd5e0" stroke-width="5"/><path d="M46 70l2-46h4l2 46z" fill="#e8ecf3"/><path d="M39 34l3-14h16l3 14-5 7H44z" fill="#aab4c6"/><path d="M41 27h18" stroke="#2463b8" stroke-width="4"/><path d="M50 20V-10" stroke="#e0452f" stroke-width="3" stroke-dasharray="6 4"/>',
   kale: '<path d="M0 98V60h100v38z" fill="#b98f68"/><path d="M4 98V38h26v60zM70 98V38h26v60z" fill="#cda27a"/><path d="M4 40v-9h6v5h7v-5h6v5h7v4zM70 40v-9h6v5h7v-5h6v5h7v4z" fill="#cda27a"/><path d="M30 60v-7h7v4h9v-4h8v4h9v-4h7v7z" fill="#b98f68"/><path d="M38 98V80q12-16 24 0v18z" fill="#5d3b2a"/><path d="M14 58h6v12h-6zM80 58h6v12h-6z" fill="#5d3b2a"/><path d="M50 53V22" stroke="#7a4a24" stroke-width="3"/><path d="M50 22h22l-6 7 6 7H50z" fill="#e0452f"/><path d="M8 72h12M76 84h12M10 88h10" stroke="#a37a55" stroke-width="3"/>'
 };
-var CAT = '<svg viewBox="0 0 100 100" fill="#2a2733"><path d="M78 88q22-6 14-30-3-8-9-4 4 16-9 20z" fill="#77747f"/><path d="M22 92q-2-34 28-36 32 2 30 36z" fill="#9b98a4"/><path d="M36 92q0-20 14-20t14 20z" fill="#efeaf2"/><path d="M20 14l4 30 20-16zM80 14l-4 30-20-16z" fill="#77747f"/><path d="M25 22l3 14 9-7zM75 22l-3 14-9-7z" fill="#f2a9b5"/><ellipse cx="50" cy="42" rx="31" ry="25" fill="#9b98a4"/><path d="M50 18v13M41 19l2 11M59 19l-2 11M20 42h10M22 50l9-2M80 42H70M78 50l-9-2M26 70l10 3M74 70l-10 3" stroke="#5d5a66" stroke-width="4" stroke-linecap="round"/><ellipse cx="38" cy="42" rx="7" ry="8" fill="#ffd84d"/><ellipse cx="62" cy="42" rx="7" ry="8" fill="#ffd84d"/><ellipse cx="38" cy="42" rx="2.6" ry="7"/><ellipse cx="62" cy="42" rx="2.6" ry="7"/><path d="M46 51h8l-4 5z" fill="#e8788c"/><path d="M42 59q5 4 8-1 3 5 8 1" stroke="#2a2733" stroke-width="2.500" fill="none"/></svg>';
 var STAD = ['<ellipse cx="50" cy="86" rx="46" ry="12" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/><path d="M50 84V60" stroke="#7a4a24" stroke-width="4"/><path d="M28 44h44v18H28z" fill="#fffaf0"/><circle cx="50" cy="53" r="6" fill="none" stroke="#1b1740" stroke-width="3"/>',
   '<ellipse cx="50" cy="82" rx="48" ry="16" fill="#b9b2c4"/><ellipse cx="50" cy="80" rx="38" ry="11" fill="#57b45a"/>',
   '<path d="M2 80q0-26 48-26t48 26q0 16-48 16T2 80z" fill="#b9b2c4"/><ellipse cx="50" cy="76" rx="37" ry="13" fill="#57b45a"/><path d="M50 63v26" stroke="#fff" stroke-width="2"/><ellipse cx="50" cy="76" rx="8" ry="4" fill="none" stroke="#fff" stroke-width="2"/>',
@@ -67,14 +66,14 @@ function art(a, lvl, color) {
 }
 
 /* ---------- stanje i pravila ---------- */
-var G, els = [], ape;
+var G, els = [];
 function cost(i) { return Math.max(1, Math.ceil(P[i].p / 2) - (pal(i) >= 0 ? 1 : 0)); }
 function lvl(i) { return G.own[i] ? G.own[i].l : 0; }
 function owner(i) { return G.own[i] ? G.own[i].o : -1; }
 function pal(i) { var o = G.own[i]; return o && o.o2 !== undefined ? o.o2 : -1; }     // ortak
 function has(k, i) { return owner(i) === k || pal(i) === k; }
 function mine(k) { return Object.keys(G.own).map(Number).filter(function (i) { return has(k, i); }); }
-function shut(i) { return G.ape === i || G.broken === i; }
+function shut(i) { return G.broken === i; }
 function full(i) { var s = P[i].s, o = owner(i); return o >= 0 && [o, pal(i)].some(function (k) { return k >= 0 && Object.keys(P).every(function (j) { return P[j].s !== s || has(k, +j); }); }); }
 function rent(i, l) { return SETS[P[i].s].r * (l || lvl(i)) * (!l && full(i) ? 2 : 1) + (!l && pal(i) >= 0 ? 1 : 0); }
 function worth(k) { return mine(k).reduce(function (a, i) { var v = P[i].p + Math.ceil(P[i].p / 2) * (lvl(i) - 1); return a + (pal(i) >= 0 ? Math.ceil(v / 2) : v); }, G.p[k].money); }
@@ -90,17 +89,17 @@ function board() {
     '<div class="amb boat" style="top:284px"><svg width="110" height="46"><path d="M0 24h110l-14 20H14z" fill="#fff"/><path d="M18 24V10h62v14z" fill="#ffc928"/><path d="M26 14h9v6h-9zM41 14h9v6h-9zM56 14h9v6h-9z" fill="#2463b8"/></svg></div>' +
     Object.keys(P).map(function (i) { return '<div class="lot" data-i="' + i + '" style="left:' + (P[i].x - 60) + 'px;top:' + (P[i].y - 120) + 'px;z-index:' + (P[i].y > 300 ? 3 : 1) + '"></div>'; }).join('') + '<div class="lot" data-i="s" style="left:415px;top:296px;width:135px;height:135px;z-index:4"></div><div class="dusk"></div></div>';
   for (var i = 0; i < N; i++) { var q = xy(i); h += '<div class="tile' + (SPEC[i] ? ' sp' : '') + '" data-t="' + i + '" style="left:' + q[0] + 'px;top:' + q[1] + 'px"></div>'; }
-  $('#art').innerHTML = h + '<div class="ape">' + CAT + '</div>'; ape = $('.ape');
+  $('#art').innerHTML = h;
   for (i = 0; i < N; i++) tile(i);
   Object.keys(P).forEach(function (j) { lot(+j); }); stad();
   els = G.p.map(function (p) { var e = document.createElement('div'); e.className = 'tok'; e.innerHTML = '<div>' + E.face(p.ch) + '</div>'; $('#tokens').appendChild(e); return e; });
-  place(); monkey();
+  place();
 }
 function tile(i) {
   var e = $('[data-t="' + i + '"]'), s = SPEC[i];
   if (s) { e.innerHTML = '<div style="background:' + s.c + ';border-color:' + s.c + '"><div class="nm d">' + s.n.replace('-', '&shy;') + (i === 8 ? '<small>U kasi: ' + G.pot + '</small>' : '<small>' + s.t + '</small>') + '</div><div class="em">' + s.e + '</div></div>'; return; }
   var p = P[i], o = owner(i);
-  e.innerHTML = '<div style="' + (o >= 0 ? 'border-color:' + col(o) + (pal(i) >= 0 ? ' ' + col(pal(i)) + ' ' + col(pal(i)) + ' ' + col(o) : '') + ';background:#fff' : '') + '"><div class="band" style="background:' + SETS[p.s].c + '"><span>' + (o >= 0 ? '★'.repeat(lvl(i)) : 'Cena') + '</span><span>' + COIN + (o >= 0 ? rent(i) : p.p) + '</span></div><div class="nm">' + p.n + '</div><div class="im"' + (G.broken === i ? ' style="transform:rotate(-14deg);opacity:.6"' : '') + '>' + art(p.a, 0) + '</div>' + (G.broken === i ? '<div class="brk">Kvar</div>' : '') + '</div>';
+  e.innerHTML = '<div style="' + (o >= 0 ? 'border-color:' + col(o) + (pal(i) >= 0 ? ' ' + col(pal(i)) + ' ' + col(pal(i)) + ' ' + col(o) : '') + ';background:#fff' : '') + '"><div class="band" style="background:' + SETS[p.s].c + '"><span>' + (o >= 0 ? '★'.repeat(lvl(i)) : 'Cena') + '</span><span>' + COIN + (o >= 0 ? rent(i) : p.p) + '</span></div><div class="nm">' + p.n + '</div><div class="im pht" style="background-image:url(foto-' + p.a + '.jpg)' + (G.broken === i ? ';filter:grayscale(1)' : '') + '"></div>' + (G.broken === i ? '<div class="brk">Kvar</div>' : '') + '</div>';
 }
 function lot(i, fresh) {
   var e = $('.lot[data-i="' + i + '"]'), o = owner(i), k = [0, .74, .88, 1][lvl(i)];
@@ -116,7 +115,6 @@ function place() {
     els[i].style.zIndex = i === G.turn ? 20 : 10 - k; els[i].classList.toggle('me', i === G.turn);
   });
 }
-function monkey() { ape.style.display = G.ape < 0 ? 'none' : ''; if (G.ape >= 0) { var q = xy(G.ape); ape.style.transform = 'translate(' + (q[0] + 66) + 'px,' + (q[1] + 46) + 'px)'; } }
 function hud() {
   $('#hud').innerHTML = '<div class="chips">' + G.p.map(function (p, i) { return '<div class="chip' + (i === G.turn ? ' on' : '') + '" style="border-bottom:.3rem solid ' + col(i) + '">' + E.face(p.ch) + '<div><b>' + esc(p.name) + '</b><span>' + COIN + p.money + '</span></div></div>'; }).join('') + '</div><div class="round d">Stadion ' + (G.stad >= G.goal ? 'je gotov!' : G.stad + '/' + G.goal) + ' &nbsp; Krug ' + Math.min(G.round, G.rounds) + ' od ' + G.rounds + '</div>';
   var t = (G.round - 1) / Math.max(1, G.rounds - 1);     // tokom partije pada veče
@@ -148,7 +146,7 @@ async function pay(from, to, n) {     // vraća koliko je zaista plaćeno; niko 
 
 /* ---------- ekrani ---------- */
 function deed(head, color, body, btns) { return E.ask('<div class="scr"><div class="deed pop"><div class="hd d" style="background:' + color + '">' + head + '</div>' + body, btns, VEIL); }
-function info(i) { return '<div class="bd">' + art(P[i].a, Math.max(1, lvl(i))) + '<div>' + P[i].f + '<br><br>Boja: <b>' + SETS[P[i].s].n + '</b><br>Ulaznica: ' + [1, 2, 3].map(function (l) { return COIN + rent(i, l); }).join(' ') + '</div></div>'; }
+function info(i) { return '<div class="bd"><div class="ph" style="background-image:url(foto-' + P[i].a + '.jpg)"></div><div>' + P[i].f + '<br><br>Boja: <b>' + SETS[P[i].s].n + '</b><br>Ulaznica: ' + [1, 2, 3].map(function (l) { return COIN + rent(i, l); }).join(' ') + '</div></div>'; }
 function who(i) { return esc(G.p[owner(i)].name) + (pal(i) >= 0 ? ' i ' + esc(G.p[pal(i)].name) : ''); }
 async function person(title, sub, list, no) {     // izbor igrača, vraća njegov broj ili -1
   E.show('<div class="scr"><div class="deed pop"><div class="hd d" style="background:#17324f">' + title + '</div><p class="lead">' + sub + '</p><div class="row ppl">' + list.map(function (k) { return '<button class="b">' + E.face(G.p[k].ch) + esc(G.p[k].name) + '</button>'; }).join('') + '</div>' + (no ? '<div class="row"><button class="b">' + no + '</button></div>' : '') + '</div></div>', VEIL);
@@ -162,24 +160,16 @@ async function breathe(k) {     // Stani, udahni, reci: baš u trenutku kad zabo
   E.hide();
 }
 async function choose(title, list, back) {
-  E.show('<div class="scr"><h2>' + title + '</h2><div class="props">' + list.map(function (i) { var o = owner(i); return '<button class="b" style="border-color:' + SETS[P[i].s].c + '">' + art(P[i].a, Math.max(1, lvl(i))) + P[i].n + '<small>' + (o >= 0 ? who(i) + ', ulaznica ' + rent(i) : 'Cena ' + P[i].p) + '</small></button>'; }).join('') + '</div>' + (back ? '<div class="row"><button class="b">' + back + '</button></div>' : '') + '</div>', '#17324f');
+  E.show('<div class="scr"><h2>' + title + '</h2><div class="props">' + list.map(function (i) { var o = owner(i); return '<button class="b" style="border-color:' + SETS[P[i].s].c + '"><div class="ph" style="background-image:url(foto-' + P[i].a + '.jpg)"></div>' + P[i].n + '<small>' + (o >= 0 ? who(i) + ', ulaznica ' + rent(i) : 'Cena ' + P[i].p) + '</small></button>'; }).join('') + '</div>' + (back ? '<div class="row"><button class="b">' + back + '</button></div>' : '') + '</div>', '#17324f');
   var k = await E.clicked($$('#ov .b')); E.hide(); return k < list.length ? list[k] : -1;
 }
 async function job(p, t, why) {
-  if (t === 'guide') return guide(p);
   var T = E.TYPES[t];
   await E.ask('<div class="scr"><div class="big-ic pop">' + T.i + '</div><h1>' + T.n + '</h1><p class="lead">' + T.d + '</p><p class="lead">' + esc(p.name) + ': ' + why + '</p>', ['Kreni'], T.c);
   var r = await E.GAMES[t](p); if (r.ok) E.burst('conf', 60);
   p.jobs[r.ok ? 0 : 1]++;
   await E.ask('<div class="scr"><h1 class="pop">' + (r.ok ? pick(['Bravo!', 'Sjajno!', 'Majstorski!']) : r.late ? 'Vreme je isteklo!' : 'Ovog puta ne!') + '</h1><p class="lead">' + esc(r.info || '') + '</p>', ['Dalje'], r.ok ? '#1f7a52' : '#7a4247');
   E.hide(); return r.ok;
-}
-async function guide(p) {     // vođeni lavirint: jedan drži daljinac zatvorenih očiju, drugi ga vodi rečima
-  var k = G.p.indexOf(p), h = others(k).length > 1 ? await person('Ko te vodi?', 'Ti držiš daljinac i zatvaraš oči. Vodič gleda ekran i govori: levo, desno, gore, dole.', others(k)) : others(k)[0];
-  await E.ask('<div class="scr"><div class="big-ic pop">🙈</div><h1>Vođeni lavirint</h1><p class="lead">' + esc(p.name) + ' zatvara oči i drži daljinac.<br>' + esc(G.p[h].name) + ' mirno govori kuda. Prvo ključ, pa vrata.</p>', ['Oči su zatvorene'], '#2b5d34');
-  var r = await E.GAMES.maze({ name: p.name + ' i ' + G.p[h].name, ch: p.ch, lvl: 1 }); if (r.ok) E.burst('conf', 60);
-  await E.ask('<div class="scr"><h1 class="pop">' + (r.ok ? 'Kakav tim!' : 'Falilo je malo!') + '</h1><p class="lead">' + (r.ok ? 'Zarađujete oboje.' : r.info) + '</p>', ['Dalje'], r.ok ? '#1f7a52' : '#7a4247'); E.hide();
-  if (r.ok) { team(); await pay(-1, h, JOB); } return r.ok;
 }
 function anyJob() { return pick(Object.keys(JOBS).filter(function (t) { return t !== 'act' && t !== 'guide'; })); }
 
@@ -217,8 +207,6 @@ async function property(k, i) {
       r = await deed(T.n, c, info(i) + '<p class="lead">Podigni na nivo ' + (lvl(i) + 1) + '? Ulaznica raste.</p>', ['Gradi za ' + cost(i), 'Ne sad']); E.hide(); if (r === 0) await build(k, i);
     }
   } else if (G.broken === i) { return repair(k);
-  } else if (G.ape === i) {
-    await deed('Marfi spava na blagajni!', c, '<div class="cat">' + CAT + '</div><p class="lead">Dok mačak spava, ' + T.n + ' ne naplaćuje ulaznice.</p>', ['Šššš, prolazim']); E.hide();
   } else {
     r = rent(i);
     var z = await deed(T.n, col(o), info(i) + '<p class="lead">Vlasnik: ' + who(i) + '. Ulaznica je ' + COIN + r + '.</p>', ['Plati ' + r, r >= 3 ? 'Udahni, pa plati ' + (r - 1) : '', r >= 3 ? 'Izazov za pola cene' : '']); E.hide();
@@ -228,16 +216,14 @@ async function property(k, i) {
     if (paid < r) { E.toast('Nema više novčića. Ostatak je oprošten!'); await sleep(1500); }
   }
 }
-async function moveApe(k) {
-  var l = Object.keys(G.own).map(Number).filter(function (i) { return !has(k, i) && i !== G.ape; }), back = G.ape >= 0 && has(k, G.ape);
-  if (!l.length && G.ape < 0) return;
+async function trust(k) {     // igra poverenja: poslato se utrostruči, a drugi odlučuje koliko vraća
+  var o = others(k), m = Math.min(3, G.p[k].money); if (!o.length || !m) return;
   sfx.zip();
-  var r = await deed('Šestica! Marfi se probudio!', '#5d5a66', '<div class="cat">' + CAT + '</div><p class="lead">' + (back ? 'Spava baš na tvom mestu. ' : '') + 'Pošalji ga na tuđe mesto da tamo spava na blagajni, ili ga odnesi kući: svi dobijaju ' + COIN + '1, a ti ' + COIN + '3.</p>', [l.length ? 'Šaljem ga dalje' : '', 'Nosim ga kući']); E.hide();
-  if (r === 1) {
-    G.ape = -1; monkey(); refresh(); team(back ? 'Lanac je prekinut!' : 'Marfi je kod kuće. Svi rade!'); sfx.ok();
-    for (var i = 0; i < G.p.length; i++) await pay(-1, i, i === k ? 3 : 1); return;
-  }
-  var was = G.ape; G.ape = await choose('Gde će Marfi da spava?', l); monkey(); if (was < 0) sfx.zip(); hit(G.ape); await sleep(1000);
+  var r = await deed('Šestica! Prilika za poverenje', '#5b3ea6', '<div class="big-ic">🤝</div><p class="lead">Pošalji nekome novčiće. Usput se <b>utrostruče</b>, a on sam odlučuje koliko ti vraća.</p>', [m > 2 ? 'Šaljem 3' : '', m > 1 ? 'Šaljem 2' : '', 'Šaljem 1', 'Ne ovog puta']); E.hide();
+  if (r === 3) return; var n = 3 - r, q = o.length > 1 ? await person('Kome veruješ?', 'Dobiće ' + COIN + n * 3 + '.', o) : o[0];
+  await pay(k, -1, n); await pay(-1, q, n * 3);
+  var back = [Math.ceil(n * 1.5), n * 2, n, 0], z = await deed('Odlučuje ' + esc(G.p[q].name), col(q), '<p class="lead">' + esc(G.p[k].name) + ' ti šalje ' + COIN + n + ', a stiglo je ' + COIN + n * 3 + '.<br>Koliko vraćaš? Možda ćeš i ti uskoro tražiti poverenje.</p>', ['Pola: ' + back[0], 'Više: ' + back[1], 'Koliko je i dato: ' + n, 'Ništa']); E.hide();
+  await pay(q, k, back[z]); if (z < 2) team('Poverenje se isplatilo oboma!'); else E.toast(z === 2 ? 'Vraćeno je koliko je i dato.' : 'Ništa nije vraćeno. To se pamti.'); await sleep(1500);
 }
 /* ---------- zajedničke stvari ---------- */
 async function repair(k) {
@@ -303,11 +289,13 @@ async function land(k) {
   if (P[i]) return property(k, i);
   if (i === 5 || i === 15) return surprise(k);
   if (i === 2 || i === 10 || i === 17) {
-    var o = E.shuffle(Object.keys(JOBS).filter(function (t) { return t !== 'guide'; })).slice(0, G.p.length > 1 ? 2 : 3); if (G.p.length > 1) o.push('guide');
-    r = await deed('Koji posao hoćeš?', '#0d7a72', '<div class="big-ic">💼</div><p class="lead">Uspeh donosi ' + COIN + JOB + ', a trud ' + COIN + '1.</p>', o.map(function (t) { return JOBS[t] + ' ' + (E.TYPES[t] ? E.TYPES[t].i : '👀'); }));
-    var h = o[r] === 'guide' || G.p.length < 2 ? -1 : await person('Ko ti je navijač?', 'Navijač sme da pomogne. Ako uspeš, i on dobija ' + COIN + '2.', others(k), 'Igram bez navijača');
-    var ok = await job(p, o[r], 'uspeh donosi ' + JOB + ' novčića.'); await pay(-1, k, ok ? JOB : 1);
-    if (ok && h >= 0) { team(); await pay(-1, h, 2); } return;
+    if (G.p.length < 2) return pay(-1, k, await job(p, anyJob(), 'uspeh donosi ' + JOB + ' novčića.') ? JOB : 1);
+    var o = E.shuffle(['signali', 'toranj', 'znamo', 'misao', 'reci', 'slika']).slice(0, 3);
+    r = await deed('Koji posao vodiš?', '#0d7a72', '<div class="big-ic">💼</div><p class="lead">Posao radite svi zajedno. Uspeh: ti dobijaš ' + COIN + JOB + ', a ostali po ' + COIN + '3.</p>', o.map(function (t) { return SVET.M[t].i + ' ' + SVET.M[t].n; }));
+    var ok = await SVET.run(o[r], { p: G.p, k: k, h: false });
+    await E.ask('<div class="scr"><h1 class="pop">' + (ok ? 'Kakav tim!' : 'Nije uspelo.') + '</h1><p class="lead">' + (ok ? 'Svi zarađuju.' : 'Šta biste sledeći put uradili drugačije?') + '</p>', ['Dalje'], ok ? '#1f7a52' : '#7a4247'); E.hide();
+    if (!ok) return pay(-1, k, 1);
+    team(); for (var j = 0; j < G.p.length; j++) await pay(-1, j, j === k ? JOB : 3); return;
   }
   if (i === 8) { if (!G.pot) { E.toast('Gradska kasa je prazna.'); return sleep(1300); } E.toast('Sve iz kase je tvoje!'); sfx.win(); return pay(-2, k, G.pot); }
   if (i === 12) {
@@ -357,7 +345,7 @@ async function turn() {
     if (a === 't') { traded = true; await trade(k); }
   }
   $('#bar').innerHTML = '<span class="who d" style="margin:0">' + esc(p.name) + ' baca…</span>';
-  var n = await E.rollDice(); if (n === 6) await moveApe(k);
+  var n = await E.rollDice(); if (n === 6) await trust(k);
   await walk(k, n); await sleep(200); await land(k); E.hide();
   if (++G.turn >= G.p.length) {
     G.turn = 0; if (++G.round > G.rounds) return finish();
@@ -371,7 +359,7 @@ async function turn() {
   await sleep(250); turn();
 }
 async function rules() {
-  await E.ask('<div class="scr"><h2>Kako se igra</h2><p class="lead" style="text-align:left;max-width:50rem;font-size:1.2rem">Kupuj mesta po Beogradu, gradi ih i naplaćuj ulaznice.<br><br><b>Kupovina:</b> staneš na slobodno mesto i odlučiš da li ga kupuješ.<br><b>Ulaznica:</b> ko stane na tuđe mesto, plaća vlasniku. Što viši nivo, to skuplja ulaznica.<br><b>Komplet:</b> tri mesta iste boje donose duplu ulaznicu. Zato se isplati menjati.<br><b>U pola:</b> dvoje kupuju zajedno, dele ulaznice i zarađuju više.<br><b>Šestica:</b> budi se mačak Marfi. Pošalji ga na tuđu blagajnu ili ga odnesi kući.<br><b>Stadion:</b> gradite ga svi. Ako ga završite, svako dobija 8.<br><br>Niko ne ispada. Najbogatiji vodi Beograd, a cela porodica obara svoj rekord timskih poteza.</p>', ['Jasno'], '#17324f');
+  await E.ask('<div class="scr"><h2>Kako se igra</h2><p class="lead" style="text-align:left;max-width:50rem;font-size:1.2rem">Kupuj mesta po Beogradu, gradi ih i naplaćuj ulaznice.<br><br><b>Kupovina:</b> staneš na slobodno mesto i odlučiš da li ga kupuješ.<br><b>Ulaznica:</b> ko stane na tuđe mesto, plaća vlasniku. Što viši nivo, to skuplja ulaznica.<br><b>Komplet:</b> tri mesta iste boje donose duplu ulaznicu. Zato se isplati menjati.<br><b>U pola:</b> dvoje kupuju zajedno, dele ulaznice i zarađuju više.<br><b>Šestica:</b> pošalji nekome novčiće. Utrostruče se, a on odlučuje koliko vraća.<br><b>Stadion:</b> gradite ga svi. Ako ga završite, svako dobija 8.<br><br>Niko ne ispada. Najbogatiji vodi Beograd, a cela porodica obara svoj rekord timskih poteza.</p>', ['Jasno'], '#17324f');
 }
 async function menu() {
   for (;;) {
@@ -397,9 +385,9 @@ async function start(team) {
   else {
     for (;;) { r = await E.ask('<div class="scr"><h2>Naš Beograd</h2><p class="lead">Koliko dugo igrate?</p>', ['Srednje: 10 krugova', 'Kratko: 6 krugova', 'Dugo: 15 krugova', 'Kako se igra', 'Nazad'], '#17324f'); if (r !== 3) break; await rules(); }
     if (r === 4) return E.home();
-    G = { p: team.map(function (q) { return { name: q.name, ch: q.ch, lvl: q.lvl, pos: 0, money: START_MONEY, help: true, jobs: [0, 0], duty: 0, gave: 0 }; }), own: {}, turn: 0, round: 1, rounds: [10, 6, 15][r], pot: 3, ape: -1, broken: -1, coop: 0, stad: 0, goal: team.length * [4, 3, 5][r] };
+    G = { p: team.map(function (q) { return { name: q.name, ch: q.ch, lvl: q.lvl, pos: 0, money: START_MONEY, help: true, jobs: [0, 0], duty: 0, gave: 0 }; }), own: {}, turn: 0, round: 1, rounds: [10, 6, 15][r], pot: 3, broken: -1, coop: 0, stad: 0, goal: team.length * [4, 3, 5][r] };
   }
-  GRAD.on = true; board(); hud(); camera(true); turn(); setTimeout(function () { camera(true); }, 60);
+  GRAD.on = true; GRAD.camera = camera; board(); hud(); camera(true); turn(); setTimeout(function () { camera(true); }, 60);
 }
 window.GRAD = { on: false, start: start, camera: camera };
 })();

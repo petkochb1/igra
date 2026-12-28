@@ -662,7 +662,7 @@ function home(af) {
   var old = load('partija');
   show('<div class="scr home"><h1>Porodična igra</h1><p class="lead" style="margin:.3rem auto .4rem">Izaberite likove i uzrast, pa igru.</p><div class="cards">' + team.map(function (p, i) {
     return '<div class="card"><button class="b ch" data-a="ch" data-i="' + i + '" aria-label="Promeni lika">' + face(p.ch) + '</button><input class="in" maxlength="10" data-i="' + i + '" aria-label="Ime" value="' + esc(p.name) + '"><button class="b small" data-a="lvl" data-i="' + i + '">' + LEVELS[p.lvl] + '</button>' + (team.length > 1 ? '<button class="b small" data-a="del" data-i="' + i + '">Ukloni</button>' : '') + '</div>';
-  }).join('') + '</div><div class="row">' + '<button class="b main" data-a="grad" data-af>Naš Beograd</button><button class="b main" data-a="go">Ekspedicija</button>' + (team.length < 6 ? '<button class="b" data-a="add">Dodaj igrača</button>' : '') + '</div></div>', '#0e3b33');
+  }).join('') + '</div><div class="row">' + '<button class="b main" data-a="svet" data-af>Svetla Beograda</button><button class="b main" data-a="grad">Naš Beograd</button><button class="b main" data-a="go">Ekspedicija</button>' + (team.length < 6 ? '<button class="b" data-a="add">Dodaj igrača</button>' : '') + '<button class="b" data-a="info">Za roditelje</button></div></div>', '#0e3b33');
   function sel(a, i) { return $('[data-a="' + a + '"][data-i="' + i + '"]', ov); }
   if (af) focus(sel(af[0], af[1]));
   $$('.in', ov).forEach(function (e) { e.oninput = function () { team[+e.getAttribute('data-i')].name = e.value.trim() || 'Igrač'; store('tim', team); }; });
@@ -674,6 +674,8 @@ function home(af) {
       if (a === 'del') team.splice(i, 1);
       if (a === 'add') { var f = 0; while (taken(f)) f++; team.push({ name: 'Igrač ' + (team.length + 1), ch: f, lvl: 2 }); }
       store('tim', team);
+      if (a === 'svet') return SVET.start(team);
+      if (a === 'info') return SVET.info();
       if (a === 'grad') return GRAD.start(team);
       if (a === 'go') return (async function () {
         if (old) {
@@ -689,7 +691,7 @@ function home(af) {
 function begin(g) { if (window.GRAD) GRAD.on = false; $('#app').className = ''; buildBoard(); G = g; hud(); makeTokens(); turn(); setTimeout(function () { camera(true); }, 50); }
 
 window.EKS = { $: $, $$: $$, rnd: rnd, pick: pick, sleep: sleep, shuffle: shuffle, esc: esc, load: load, store: store, TYPES: TYPES, GAMES: GAMES, CH: CH, face: face, sfx: sfx, tone: tone,
-  show: show, hide: hide, clicked: clicked, ask: ask, toast: toast, burst: burst, draw: draw, rollDice: rollDice, fit: fit, focus: focus, home: home, say: say,
+  show: show, hide: hide, clicked: clicked, ask: ask, toast: toast, burst: burst, draw: draw, rollDice: rollDice, fit: fit, focus: focus, home: home, say: say, Timer: Timer, keys: function (f) { keys = f; },
   sound: function (v) { if (v !== undefined) { sound = v; store('zvuk', v); } return sound; }, lock: function () { lockUntil = Date.now() + 350; } };
 buildBoard(); resize(); addEventListener('resize', resize); home();
 // Alat za proveru: otvori stranicu sa #test=math (ili drugom igrom) i dodaj ,1 ,2 ,3 za nivo.

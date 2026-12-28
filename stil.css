@@ -200,3 +200,32 @@ canvas.g{display:block;border-radius:1.2rem;touch-action:none;max-width:100%}
 .props small{display:block;font-size:.9rem}
 @media (orientation:portrait) and (max-width:900px){.props{grid-template-columns:repeat(2,1fr)}.deed .hd{font-size:1.5rem}.deed .bd{padding:.6rem .9rem;font-size:1.05rem}.deed .bd svg{width:6.5rem;height:6.5rem;margin-right:.7rem}.round{margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.boat,.tram{animation:none}}
+
+/* ---------- Svetla Beograda ---------- */
+.svet #hud,.svet #bar{background:#0c1033}.svet #stage{background:#141a44}
+.isk{display:inline-block;width:.8em;height:.8em;background:#ffc928;transform:rotate(45deg);border-radius:.15em;margin:0 .25em;vertical-align:-.02em}
+.dk{margin-left:1.4rem}.dk i.f{background:#7a5cff}
+.night{position:absolute;left:-1500px;top:-900px;width:4600px;height:2500px;background:#05051a;transition:opacity 1.5s}
+.ph{background-size:cover;background-position:center;background-color:#39406e}
+.spot{position:absolute;width:284px;height:204px;border-radius:16px;overflow:hidden;border:5px solid #2b336b;background:#0a0d2a}
+.spot .ph{width:100%;height:100%;filter:grayscale(1) brightness(.42);transition:filter 1.6s}
+.spot .nm2{position:absolute;left:0;right:0;bottom:0;padding:5px 10px;font-size:22px;font-weight:900;color:#c3c8ea;background:rgba(5,6,28,.72)}
+.spot.lit{border-color:#ffc928;box-shadow:0 0 34px rgba(255,201,40,.65);z-index:2}.spot.lit .ph{filter:none}.spot.lit .nm2{color:#1b1740;background:#ffc928}
+.spot.now{z-index:5;animation:pop .7s}
+.deed .wide,.wide{width:100%;height:17rem}
+.tri{grid-template-columns:repeat(3,1fr);max-width:60rem}.tri .b{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0 0 .8rem;border:0;overflow:hidden;font-size:1.35rem}.tri .ph{height:11.5rem;margin-bottom:.6rem}.tri small{font-size:1.15rem}.tri .hard{color:#a83268}
+.cd{font-size:9rem;line-height:1.2}
+.sig{font-size:8.5rem;line-height:1.25}.pads.sm{grid-template-columns:repeat(3,6rem);grid-template-rows:repeat(3,4.4rem)}.pads.sm .pad{font-size:2.2rem}
+.rulec{background:var(--paper);color:var(--ink);border-radius:1.2rem;padding:1rem 1.8rem;margin:.6rem;font-size:5.5rem;line-height:1.2}.rulec b{margin-left:1.4rem}.rulec.sm{font-size:2.3rem;font-weight:900}
+.nums div.b{display:flex;align-items:center;justify-content:center}.nums div.b,.three div.b{box-shadow:none}.opts .b>b:first-child{display:inline-block;background:var(--ink);color:#fff;border-radius:.5rem;min-width:2.2rem;margin-right:.5rem;text-align:center}
+#ov h2+.opts{margin-top:1.4rem}
+.three{grid-template-columns:1fr;max-width:46rem}.three .b{font-size:1.45rem;padding:.75rem 1rem;min-height:0;text-align:left}.three small{display:block;font-size:1rem;margin-left:3rem}
+.six{grid-template-columns:repeat(3,1fr);max-width:44rem}.six .b{border-color:#b9b2c4;font-size:1.25rem}.em2{display:block;font-size:3.3rem;line-height:1.2}
+.hidep{width:48rem;max-width:100%;height:27rem;background-size:cover;background-position:center;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);border-radius:1rem;overflow:hidden;margin-bottom:1rem}
+.hidep .b{border-radius:0;box-shadow:inset 0 0 0 2px #23306e;background:#8f9be0;transition:opacity .5s}.hidep .b:focus{background:#ffc928;transform:none}.hidep .gone{opacity:0!important}
+.four{grid-template-columns:repeat(4,1fr);max-width:62rem}.four .b{font-size:1.25rem;padding:.5rem;min-height:3.6rem}
+.bigf{width:9rem;height:10.5rem}
+#ov a{color:#ffd766}
+.tile .im.pht{left:0;right:0;width:100%;height:71px;background-size:cover;background-position:center}
+.deed .bd .ph{width:13rem;height:10.5rem;flex:none;margin-right:1.3rem;border-radius:.8rem}.props .b>.ph{height:5.6rem;margin-bottom:.4rem}
+@media (orientation:portrait) and (max-width:900px){.tri{grid-template-columns:1fr}.tri .ph{height:7rem}.deed .wide,.wide{height:12rem}.hidep{height:16rem}.four{grid-template-columns:1fr 1fr}.six{grid-template-columns:repeat(2,1fr)}.three .b{font-size:1.15rem}.rulec{font-size:3.6rem;padding:.7rem 1rem}.rulec.sm{font-size:1.7rem}.sig{font-size:6rem}.deed .bd .ph{width:8rem;height:7.5rem;margin-right:.8rem}.dk{margin:0 auto}.svet .round{margin:0 0 0 auto;padding-right:.8rem}}
