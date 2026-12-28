@@ -10,6 +10,7 @@ var GLAS = (function () {
   voice();
   function nameMap(k) {     // ime igrača -> reč koja postoji u snimku: Mama i Tata ostaju, ostali su njihov lik
     k = ' ' + k + ' '; var t = null; try { t = JSON.parse(localStorage.getItem('eks_tim')); } catch (e) {}
+    if (window.ZVER && ZVER.on && ZVER.names()) t = ZVER.names();      // u toj igri zverke se dele iznova
     (t || [{ name: 'старије', ch: 1 }, { name: 'млађе', ch: 2 }]).forEach(function (p) { var n = key(p.name); if (n && !/^(мама|тата)$/.test(n)) k = k.split(' ' + n + ' ').join(' ' + key(EKS.CH[p.ch].n) + ' '); });
     return k.trim();
   }

@@ -69,7 +69,7 @@ function hud() {
 /* traka sa dugmadima; onda bira i dodirom na tablu */
 function bar(title, sub, opts, main) {
   if (TEST) throw new Error('bar in test');
-  $('#bar').innerHTML = '<span class="who d">' + title + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + opts.map(function (o, i) { return '<button class="b ' + (i === (main || 0) && !o.back ? 'main ' : '') + (o.c || '') + '">' + o.h + '</button>'; }).join('');
+  $('#bar').innerHTML = '<span class="who d' + (sub ? ' fix' : '') + '">' + title + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + opts.map(function (o, i) { return '<button class="b ' + (i === (main || 0) && !o.back ? 'main ' : '') + (o.c || '') + '">' + o.h + '</button>'; }).join('');
   var bs = $$('#bar .b');
   bs.forEach(function (b, i) { var f = function () { if (opts[i].on) opts[i].on(); }; b.addEventListener('focus', f); b.addEventListener('mouseenter', f); });
   tapFn = function (f, c) { opts.forEach(function (o, i) { if (bs[i] && ((f && o.f === f) || (!f && o.cell !== undefined && o.cell === c))) bs[i].click(); }); };
@@ -222,7 +222,7 @@ function chooseCell(title, sub, f, base) {
   function show() { V.spot(V.cell(a[n])); }
   function mv(d) { n = (n + d + a.length) % a.length; tone(500, .05, 'square', 0, .04); show(); }
   show();
-  $('#bar').innerHTML = '<span class="who d">' + title + '<small>' + sub + ' Levo i desno pomeraju polje.</small></span><button class="b" data-d="1" aria-label="Unazad">◀</button><button class="b main">Postavi</button><button class="b" data-d="-1" aria-label="Napred">▶</button><button class="b small">Nazad</button>';
+  $('#bar').innerHTML = '<span class="who d fix">' + title + '<small>' + sub + ' Levo i desno pomeraju polje.</small></span><button class="b" data-d="1" aria-label="Unazad">◀</button><button class="b main">Postavi</button><button class="b" data-d="-1" aria-label="Napred">▶</button><button class="b small">Nazad</button>';
   var bs = $$('#bar .b'); E.lock(); E.focus(bs[1]);
   return new Promise(function (res) {
     function end(v) { E.keys(null); tapFn = null; V.spot(null); sfx.tap(); res(v); }
@@ -363,6 +363,29 @@ function board(o) {
   F = G.p.map(function (p, k) { return p.pc.map(function (_, j) { return V.fig(p.ch, p.ch, col(k), j + 1); }); });
   each(function (k, j) { F[k][j].position.copy(place(k, j)); marks(k, j); }); G.crates.forEach(function (i) { V.crate(i); }); G.traps.forEach(function (t) { V.trap(t.i, t.t); });
 }
+/* ---------- ko vodi koju zverku: nasumično, a svako može i da izabere ---------- */
+function deal(pl) {       // meša dok svako ne dobije drugu zverku nego prošli put
+  var last = E.load('zverke') || {}, a, t = 0;
+  do { a = E.shuffle([0, 1, 2, 3, 4, 5]); } while (++t < 60 && pl.some(function (q, i) { return last[q.name] === a[i] || q.ch === a[i]; }));
+  pl.forEach(function (q, i) { q.ch = a[i]; });
+}
+async function cast(pl) {       // vraća false za Nazad
+  deal(pl);
+  for (;;) {
+    E.show('<div class="scr"><h2>Ko je koja zverka?</h2><p class="lead" style="margin:.5rem auto .9rem">Zverke su podeljene nasumično. Pritisni svoju ako hoćeš drugu.</p><div class="zp n' + pl.length + '">' + pl.map(function (q) {
+      return '<button class="b" style="border-color:' + E.CH[q.ch].c + '">' + E.face(q.ch) + '<b>' + esc(q.name) + '</b><span>' + E.CH[q.ch].n + '</span><small>' + POWER[q.ch][0] + '</small></button>'; }).join('') +
+      '</div><div class="row"><button class="b main" data-af>Igramo!</button><button class="b">Promešaj ponovo</button><button class="b">Nazad</button></div></div>', DARK);
+    var r = await E.clicked($$('#ov .b')), n = pl.length;
+    if (r === n) { var m = E.load('zverke') || {}; pl.forEach(function (q) { m[q.name] = q.ch; }); E.store('zverke', m); return true; }
+    if (r === n + 1) { deal(pl); sfx.zip(); continue; } if (r === n + 2) return false;
+    var me = pl[r];
+    E.show('<div class="scr"><h2>' + esc(me.name) + ', izaberi zverku</h2><div class="zp n6">' + E.CH.map(function (c, i) {
+      var o = pl.filter(function (q) { return q !== me && q.ch === i; })[0];
+      return '<button class="b" style="border-color:' + c.c + '"' + (i === me.ch ? ' data-af' : '') + '>' + E.face(i) + '<b>' + c.n + '</b><small><b>' + POWER[i][0] + '.</b> ' + POWER[i][1] + '</small>' + (o ? '<em>Menjaš se: ' + esc(o.name) + '</em>' : i === me.ch ? '<em>Tvoja sada</em>' : '') + '</button>'; }).join('') + '</div></div>', DARK);
+    var c = await E.clicked($$('#ov .b')), other = pl.filter(function (q) { return q !== me && q.ch === c; })[0];
+    if (other) other.ch = me.ch; me.ch = c; sfx.ok();
+  }
+}
 async function start(team) {
   var T = '<div class="scr"><h2>Ne ljuti se, zverko!</h2><p class="lead">', r = 1, old = E.load('zver');
   if (old) { r = await E.ask(T + 'Imate započetu partiju.</p>', ['Nastavi partiju', 'Nova partija', 'Nazad'], DARK); if (r === 2) return E.home(); }
@@ -370,10 +393,10 @@ async function start(team) {
   else {
     var pl = team.slice(0, 4).map(function (q) { return { name: q.name, ch: q.ch, lvl: q.lvl }; }), n, tm = null;
     for (;;) { r = await E.ask(T + (team.length > 4 ? 'Na tabli ima mesta za četvoro, pa igraju prva četiri igrača.<br>' : '') + 'Koliko zverki vodi svako?</p>', ['Dve: oko pola sata', 'Tri: oko sat', 'Četiri: baš dugo', 'Kako se igra', 'Nazad'], DARK); if (r === 4) return E.home(); if (r !== 3) break; await rules(); }
-    n = r + 2;
+    n = r + 2; if (!await cast(pl)) return start(team);
     if (pl.length < 4) {
       r = pl.length === 1 ? 1 : await E.ask(T + 'Ima praznih mesta. Da li da igra i računar?</p>', ['Samo mi', 'Računar popunjava'], DARK);
-      if (r === 1) for (var c = 0; pl.length < 4; c++) if (!pl.some(function (q) { return q.ch === c; })) pl.push({ name: E.CH[c].n + ' 🤖', ch: c, lvl: 2, bot: true });
+      if (r === 1) E.shuffle([0, 1, 2, 3, 4, 5]).forEach(function (c) { if (pl.length < 4 && !pl.some(function (q) { return q.ch === c; })) pl.push({ name: E.CH[c].n + ' 🤖', ch: c, lvl: 2, bot: true }); });
     }
     if (pl.length === 4) {
       r = await E.ask(T + 'Ko igra protiv koga?</p>', ['Svako za sebe', 'Dva tima po dvoje'], DARK);
@@ -389,7 +412,7 @@ async function start(team) {
   E.hide(); hud(); turn();
 }
 window.TEKST.ZW = W; window.TEKST.ZP = POWER;
-window.ZVER = { on: false, start: start,
+window.ZVER = { on: false, start: start, names: function () { return G && G.p; },
   // alati za proveru: partija bez crtanja i pojedinačni kadrovi
   sim: async function (team, n, tm, max) { TEST = 1; await loadLib(); make(team, n, tm); board(); while (won() < 0 && G.turns < max) await turn(); var r = { turns: G.turns, w: won(), kicks: G.kicks || 0, g: G }; V.destroy(); TEST = null; ZVER.on = false; return r; },
   scene: async function (g, o) { await loadLib(); G = g; board(o); hud(); return V; }, make: make, api: function () { return { G: G, V: V, F: F, hot: hot, lupa: lupa, place: place, marks: marks }; } };
