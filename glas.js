@@ -2,10 +2,10 @@
    srpski glas samog uređaja (Microsoft Edge). Robotske glasove nikad ne koristi.
    Ekran sa klasom "tih" se ne čita, jer je na njemu tajna. */
 var GLAS = (function () {
-  var idx = null, bin = null, ac = null, on = true, run = 0, busy = false, src = null, last = [], note = 0, wait = 0;
+  var idx = null, deo = false, bin = null, ac = null, on = true, run = 0, busy = false, src = null, last = [], note = 0, wait = 0;
   try { on = localStorage.getItem('eks_glas') !== '0'; } catch (e) {}
   function key(s) { return cyr(s).toLowerCase().replace(/[^а-яђјљњћџ0-9]+/g, ' ').trim(); }
-  fetch('glas.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return fetch('glas.bin?v=' + j.v).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { bin = b; idx = j.i; }); }).catch(function () {});
+  fetch('glas.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return fetch('glas.bin?v=' + j.v).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { bin = b; deo = !!j.deo; idx = j.i; }); }).catch(function () {});
   function voice() { try { return speechSynthesis.getVoices().filter(function (v) { return /^sr/i.test(v.lang) && /natural/i.test(v.name); }).sort(function (a) { return /sophie/i.test(a.name) ? -1 : 1; })[0]; } catch (e) { return null; } }
   voice();
   var has = function (s) { return !!idx[key(s)]; };
@@ -22,6 +22,7 @@ var GLAS = (function () {
       for (; n > 0; n--) if (idx[w.slice(i, i + n).join(' ')]) { hit = n; break; }
       if (hit) { out.push(w.slice(i, i + hit).join(' ')); if (hit > 1) long = true; i += hit; } else { miss++; i++; }
     }
+    if (deo && miss) return [];      // snimak još nije ceo: samo potpune rečenice
     return miss > w.length * .3 || (miss && !long && out.length < 2) ? [] : out;      // bolje ćutati nego čitati besmislicu
   }
   function plural(n, a, b, c) { var d = n % 10, h = n % 100; return d === 1 && h !== 11 ? a : d > 1 && d < 5 && (h < 12 || h > 14) ? b : c; }
@@ -33,6 +34,7 @@ var GLAS = (function () {
       if (e.parentNode.closest('.lead,.q,.bd,.b') || e.closest('.mute,.tiles') || e.classList.contains('rep') || e.id === 'sc') return;
       if (e.closest('.row') && btn < 2 && !e.closest('.ppl')) return;                      // jedino dugme („Dalje“) se ne čita
       var add = function (t) {
+        t = t.replace('Изнена-ђење', 'Изненађење');
         t = t.replace(/=\s*\?/g, ' једнако колико').replace(/(\d)\s*%/g, '$1 посто').replace(/(\d)\s*\+\s*(\d)/g, '$1 плус $2').replace(/(\d)\s*[−-]\s*(?=\d+\s+једнако)/g, '$1 минус ').replace(/(\d)\s*×\s*(\d)/g, '$1 пута $2').replace(/(\d)\s:\s(\d)/g, '$1 подељено са $2')
           .replace(/⭐\s*(\d+)(?!\s*звезд)/g, function (_, n) { return n + ' ' + plural(+n, 'звездица', 'звездице', 'звездица'); })
           .replace(/[\u2190-\u2BFF\uFE0F\u200D\u00AD]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -61,7 +63,7 @@ var GLAS = (function () {
   }
   async function speak(list) {
     stop(); last = list; if (!on || !list.length) return; var me = run, v = null, q = list, gap = [];
-    if (idx) { q = []; list.forEach(function (l) { var x = parts(l); if (x.length) { q = q.concat(x); x.forEach(function (_, i) { gap.push(i === x.length - 1 ? 260 : 20); }); } }); if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} } }
+    if (idx) { q = []; list.forEach(function (l, n) { var x = parts(l); if (deo && /^(Један|Два|Три|Четири)$/.test(l) && !(list[n + 1] && parts(list[n + 1]).length)) x = []; if (x.length) { q = q.concat(x); x.forEach(function (_, i) { gap.push(i === x.length - 1 ? 260 : 20); }); } }); if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} } }
     else { v = voice(); if (!v) return; }
     if (!q.length) return; busy = true;
     // ako uređaj ne pusti zvuk, tajmer ne sme zauvek da čeka
@@ -70,7 +72,7 @@ var GLAS = (function () {
     clearTimeout(guard); if (me === run) busy = false;
   }
   return {
-    key: key, lines: lines, parts: parts, test: function (i) { idx = i; }, speak: speak, stop: stop, busy: function () { return busy; },
+    key: key, lines: lines, parts: parts, test: function (i, d) { idx = i; deo = !!d; }, speak: speak, stop: stop, busy: function () { return busy; },
     can: function () { return !!idx || !!voice(); },
     on: function (v) { if (v !== undefined) { on = v; try { localStorage.setItem('eks_glas', v ? '1' : '0'); } catch (e) {} if (!v) stop(); } return on; },
     say: function (l) { if (on && GLAS.can()) return speak(l.map(cyr)); },                     // traka na dnu
