@@ -666,12 +666,12 @@ function home() {
   function cover(a, art, n, t, first) { return '<button class="b cover" data-a="' + a + '"' + (first ? ' data-af' : '') + '>' + art + '<span class="d">' + n + '</span><small>' + t + '</small></button>'; }
   function ph(f) { return '<div class="ph" style="background-image:url(foto-' + f + '.jpg)"></div>'; }
   show('<div class="scr home"><h1>Porodična igra</h1><div class="covers">' +
-    cover('grad', ph('kale'), 'Naš Beograd', 'Kupuj, gradi i pregovaraj', 1) + cover('go', '<div class="ph">' + VOLCANO + '</div>', 'Ekspedicija', 'Trka pre nego što vulkan proradi') + cover('svet', '<div class="lights">' + ph('hram') + '</div>', 'Svetla Beograda', 'Svi zajedno protiv mraka') +
+    cover('zver', ph('zverke'), 'Ne ljuti se, zverko!', 'Životinje, zamke i lude stvari', 1) + cover('grad', ph('kale'), 'Naš Beograd', 'Kupuj, gradi i pregovaraj') + cover('go', '<div class="ph">' + VOLCANO + '</div>', 'Ekspedicija', 'Trka pre nego što vulkan proradi') + cover('svet', '<div class="lights">' + ph('hram') + '</div>', 'Svetla Beograda', 'Svi zajedno protiv mraka') +
     '</div><div class="row crew">' + team.map(function (p) { return '<span>' + face(p.ch) + esc(p.name) + '</span>'; }).join('') + '</div><div class="row"><button class="b" data-a="team">Igrači i uzrast</button><button class="b" data-a="info">Za roditelje</button><button class="b" data-a="glas">Čitanje: ' + (GLAS.on() ? 'da' : 'ne') + '</button></div></div>', '#0e3b33');
   $$('.b', ov).forEach(function (b) { b.onclick = function () {
     var a = b.getAttribute('data-a'); sfx.tap();
     if (a === 'glas') { GLAS.on(!GLAS.on()); return home(); }
-    if (a === 'team') return teamScreen(); if (a === 'svet') return SVET.start(team); if (a === 'info') return SVET.info(); if (a === 'grad') return GRAD.start(team); expedition();
+    if (a === 'team') return teamScreen(); if (a === 'zver') return ZVER.start(team); if (a === 'svet') return SVET.start(team); if (a === 'info') return SVET.info(); if (a === 'grad') return GRAD.start(team); expedition();
   }; });
 }
 async function expedition() {
@@ -683,7 +683,7 @@ async function expedition() {
   begin({ p: team.map(function (q) { return { name: q.name, ch: q.ch, lvl: q.lvl, pos: 0, stars: 0, help: true, done: false, good: {}, tot: {} }; }), turn: 0, lava: 0, last: false });
 }
 function teamScreen(af) {
-  show('<div class="scr home"><h2>Ko igra?</h2><p class="lead" style="margin:.3rem auto .4rem">Pritisni lik da ga promeniš. U „Našem Beogradu“ svaki lik ima svoju moć.</p><div class="cards">' + team.map(function (p, i) {
+  show('<div class="scr home"><h2>Ko igra?</h2><p class="lead" style="margin:.3rem auto .4rem">Pritisni lik da ga promeniš. Svaki lik ima svoju moć.</p><div class="cards">' + team.map(function (p, i) {
     return '<div class="card"><button class="b ch" data-a="ch" data-i="' + i + '" aria-label="Promeni lika">' + face(p.ch) + '</button><input class="in" maxlength="10" data-i="' + i + '" aria-label="Име" value="' + esc(cyr(p.name)) + '"><button class="b small" data-a="lvl" data-i="' + i + '">' + LEVELS[p.lvl] + '</button>' + (team.length > 1 ? '<button class="b small" data-a="del" data-i="' + i + '">Ukloni</button>' : '') + '</div>';
   }).join('') + '</div><div class="row"><button class="b main" data-a="ok" data-af>Gotovo</button>' + (team.length < 6 ? '<button class="b" data-a="add">Dodaj igrača</button>' : '') + '</div></div>', '#0e3b33');
   function sel(a, i) { return $('[data-a="' + a + '"][data-i="' + i + '"]', ov); }

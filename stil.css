@@ -249,3 +249,35 @@ canvas.g{display:block;border-radius:1.2rem;touch-action:none;max-width:100%}
 /* ---------- čitanje naglas ---------- */
 .scr .rep{position:absolute;right:1rem;top:3.6rem;padding:.35rem .7rem;font-size:1.5rem;line-height:1.2}
 @media (orientation:portrait) and (max-width:900px){.scr .rep{top:auto;bottom:.8rem;right:.8rem}}
+
+/* ---------- Ne ljuti se, zverko! ---------- */
+.covers{grid-template-columns:repeat(4,1fr);grid-gap:1.2rem;max-width:76rem}.cover .ph{height:14rem}.cover span.d{font-size:1.45rem;padding:0 .4rem}
+.zver #world{display:none}
+canvas.tabla3d{display:block;position:absolute;left:0;top:0;width:100%;height:100%;touch-action:manipulation}
+.zver #stage{background:linear-gradient(#59bdf0 0,#bfe9ff 34%,#2fa3d6 60%)}
+.zver #hud,.zver #bar{background:#17324f}
+.zver #bar{min-height:6.2rem;padding:.5rem 1rem}.zver #bar .who{max-width:27rem;font-size:1.4rem;margin-right:.8rem}.zver #bar .b{margin-left:1rem;flex:none}
+.zver #bar .who small{line-height:1.2;min-height:2.4rem}
+.zc{flex:1;border-left:.4rem solid;padding-right:.4rem}.zc>div:first-of-type{flex:1;min-width:0}.zc em{margin-left:.6rem}.zc u{display:inline-block;width:.6rem;height:1rem;margin-right:.18rem;border-radius:.2rem;background:rgba(127,127,160,.45)}.zc u.f{background:#ffb400}
+.zc .its{display:flex}.zc .its svg{width:1.9rem;height:1.9rem}.tm{font-style:normal;background:#6a3fb0;color:#fff;border-radius:.3rem;padding:0 .35rem;font-size:.85rem}
+.itb{display:flex;flex-direction:column;align-items:center;padding:.35rem .7rem;font-size:.95rem;line-height:1.1;background:#cfe6ff;max-width:8.4rem}.itb svg{width:2.5rem;height:2.5rem}.itb.pwr{background:#e4d5ff}
+.num{display:inline-block;color:#fff;border-radius:50%;width:1.9rem;height:1.9rem;line-height:1.9rem;margin-right:.5rem}.fc svg{width:2rem;height:2.3rem;vertical-align:middle;margin-right:.3rem}
+.zver #bar .b.main{font-size:1.4rem;padding:.7rem 1.3rem}.zver #bar .itb.main{font-size:.95rem}.zver #bar .dn{font-size:1.9rem;min-width:4rem}
+.meter{position:absolute;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:4;display:flex;align-items:center;background:#1b1740;color:#fff;border-radius:1.2rem;padding:.8rem 1.4rem;font-size:1.15rem}
+.meter div{position:relative;width:32rem;max-width:52vw;height:2.4rem;margin:0 1rem;border-radius:.6rem;background:linear-gradient(90deg,#e0452f,#ffc928 38%,#ffc928 62%,#e0452f)}
+.meter i{position:absolute;top:0;height:100%;background:#4fce6a}.meter b{position:absolute;top:-.6rem;width:.9rem;height:3.6rem;margin-left:-.45rem;border-radius:.4rem;background:#fff;border:.2rem solid #1b1740}
+.lupa{position:absolute;left:0;top:0;right:0;bottom:0;z-index:4;overflow:hidden;pointer-events:none}
+.gl{position:absolute;left:50%;top:46%;width:25rem;height:25rem;margin:-12.5rem 0 0 -12.5rem;border-radius:50%;border:1.3rem solid #ffc928;box-shadow:0 0 0 200vmax rgba(16,20,48,.62),inset 0 0 0 .3rem #b97a0c,inset 0 0 4rem rgba(255,255,255,.55);animation:pop .4s ease-out}
+.gl:after{content:"";position:absolute;left:86%;top:84%;width:13rem;height:2.6rem;border-radius:1.3rem;background:#8a4b22;transform:rotate(45deg);transform-origin:0 50%}
+.gl .wi{position:absolute;left:50%;top:-.6rem;width:8rem;height:8rem;margin-left:-4rem}
+.lupa .cap{position:absolute;left:3%;top:50%;transform:translateY(-50%);width:20rem;background:#fff3d1;color:#1b1740;border-radius:1.2rem;padding:1rem 1.3rem;font-size:1.35rem;line-height:1.3}.lupa .cap b{display:block;font-size:2rem;margin-bottom:.3rem}
+.rls{display:grid;grid-template-columns:1fr 1fr;grid-gap:.5rem 1.2rem;max-width:66rem;text-align:left;margin-bottom:.6rem}
+.rl{display:flex;align-items:center;background:rgba(255,255,255,.1);border-radius:.8rem;padding:.4rem .8rem;font-size:1.15rem;line-height:1.25}.rl svg,.rl>i{width:3rem;height:3rem;flex:none;margin-right:.8rem}.rl>i{font:900 2rem/3rem Rubik,sans-serif;text-align:center;border-radius:.6rem;color:#ffc928;background:#1b1740}.rl>i.bx{background:#c98a45;color:#fff}
+@media (max-height:600px) and (orientation:landscape){.gl{width:19rem;height:19rem;margin:-9.5rem 0 0 -9.5rem}}
+@media (orientation:portrait) and (max-width:900px){
+  .covers{grid-template-columns:1fr 1fr}.cover .ph{height:7.5rem}.cover span.d{font-size:1.15rem}.cover small{font-size:.95rem}
+  .zver .zc{position:relative;border-left:0;border-top:.35rem solid}.zc .its svg{width:1.2rem;height:1.2rem}.zc .its{min-height:1.2rem}.zc em{margin-left:.2rem}.zc u{width:.35rem;height:.8rem;margin-right:.08rem}
+  .zver #hud{min-height:0}.zver .chips{margin:0}.zver #bar{min-height:10.5rem;align-content:center}.zver #bar .who{max-width:none;margin:0 0 .4rem;font-size:1.3rem}.zver #bar .b{margin:.2rem}.zver #bar .b.main{font-size:1.2rem;padding:.6rem 1rem}.zver #bar .itb{font-size:.85rem;max-width:6.6rem}.itb svg{width:2rem;height:2rem}
+  .gl{width:17rem;height:17rem;margin:-8.5rem 0 0 -8.5rem;top:36%}.lupa .cap{left:4%;right:4%;width:auto;top:auto;bottom:1rem;transform:none;text-align:center;font-size:1.15rem}.lupa .cap b{font-size:1.5rem}
+  .meter{padding:.6rem;font-size:.9rem}.meter div{margin:0 .5rem}.rls{grid-template-columns:1fr}.rl{font-size:1rem}
+}
