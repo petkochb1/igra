@@ -397,11 +397,12 @@ async function newRound() {
   if (n.all) for (var j = 0; j < G.p.length; j++) await pay(-1, j, n.all);
 }
 async function turn() {
-  var k = G.turn, p = G.p[k], traded = false, built = false, gave = false; E.store('grad', G); E.hide(); hud(); place(); camera(); if (p.duty) await duty(k); await missions(); var mode = null;
+  var k = G.turn, p = G.p[k], traded = false, built = false, gave = false; E.store('grad', G); E.hide(); hud(); place(); camera(); if (p.duty) await duty(k); await missions(); var mode = null, said = false;
   for (;;) {
     hud(); place(); camera();
     var b = !built && buildable(k), t = !traded && Object.keys(G.own).some(function (i) { return !has(k, +i) && pal(i) < 0; }) && (mine(k).length || p.money > 8), g = !gave && G.stad < G.goal && p.money > 0;
     $('#bar').innerHTML = '<span class="who d">Na potezu: ' + esc(p.name) + (p.mis >= 0 ? '<small>Zadatak: ' + MIS[p.mis][0] + '</small>' : '') + '</span><button class="b main" data-k="r">Baci kockice</button>' + (b && b.length ? '<button class="b" data-k="b">Gradi</button>' : '') + (t ? '<button class="b" data-k="t">Menjaj se</button>' : '') + (g ? '<button class="b" data-k="s">Stadion</button>' : '') + (p.moc ? '<button class="b" data-k="p">Moć</button>' : '') + '<button class="b small" data-k="m">Meni</button>';
+    if (!said) { said = true; GLAS.say(['Na potezu: ' + p.name].concat(p.mis >= 0 ? ['Zadatak: ' + MIS[p.mis][0]] : [])); }
     var bs = $$('#bar .b'); E.lock(); E.focus(bs[0]);
     var a = bs[await E.clicked(bs)].getAttribute('data-k');
     if (a === 'r') break;
@@ -461,6 +462,6 @@ async function start(team) {
   }
   GRAD.on = true; GRAD.camera = camera; board(); newsFlag(); hud(); camera(true); turn(); setTimeout(function () { camera(true); }, 60);
 }
-TEKST.P = P; TEKST.NEWS = NEWS; TEKST.CARDS = CARDS; TEKST.MIS = MIS; TEKST.MOC = MOC;
+TEKST.P = P; TEKST.SETS = SETS; TEKST.SPEC = SPEC; TEKST.NEWS = NEWS; TEKST.CARDS = CARDS; TEKST.MIS = MIS; TEKST.MOC = MOC;
 window.GRAD = { on: false, start: start, camera: camera };
 })();

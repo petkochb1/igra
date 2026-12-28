@@ -141,7 +141,7 @@ async function ask(html, btns, color) {     // ekran sa dugmadima, vraća indeks
   return real[await clicked($$('.row .b', ov))];
 }
 var toastT;
-function toast(t, ms) { var e = $('#toast'); e.textContent = t; e.className = 'in-v'; clearTimeout(toastT); toastT = setTimeout(function () { e.className = ''; }, ms || 2200); }
+function toast(t, ms) { GLAS.toast(t); var e = $('#toast'); e.textContent = t; e.className = 'in-v'; clearTimeout(toastT); toastT = setTimeout(function () { e.className = ''; }, ms || 2200); }
 
 /* ---------- konfete i lava ---------- */
 var fx = $('#fx'), fc = fx.getContext('2d'), parts = [];
@@ -361,6 +361,7 @@ function choose(type, p, o) {       // opts[0] je uvek tačan odgovor
 }
 
 /* ---------- mini-igre: svaka vraća {ok, info} ---------- */
+var OKO = { '🐝': ['pčele', 'pčela'], '🐟': ['ribe', 'riba'], '🐸': ['žabe', 'žaba'], '🌟': ['zvezde', 'zvezda'], '🍎': ['jabuke', 'jabuka'], '🐙': ['oktopode', 'oktopoda'], '🚗': ['automobile', 'automobila'] };
 var GAMES = {
   math: function (p) {
     var a, b, q, r, L = p.lvl, k = rnd(1, 3), sp = 3;
@@ -407,9 +408,9 @@ var GAMES = {
     for (i = 0; i < 40; i++) spots.push([8 + i % 8 * 12, 11 + Math.floor(i / 8) * 19.5]);
     spots = shuffle(spots);
     for (i = 0; i < n + m; i++) items.push(i < n ? set[0] : pick(set.slice(1, 4)));
-    show(frame('eye', p, '<div class="q d" style="margin-bottom:.8rem">Prebroj: ' + set[0] + '</div><div class="field">' + items.map(function (e, j) { return '<span style="left:' + (spots[j][0] + rnd(-2, 2)) + '%;top:' + (spots[j][1] + rnd(-3, 3)) + '%">' + e + '</span>'; }).join('') + '</div>'), TYPES.eye.c);
+    show(frame('eye', p, '<div class="q d" data-say="Prebroj ' + OKO[set[0]][0] + '." style="margin-bottom:.8rem">Prebroj: ' + set[0] + '</div><div class="field">' + items.map(function (e, j) { return '<span style="left:' + (spots[j][0] + rnd(-2, 2)) + '%;top:' + (spots[j][1] + rnd(-3, 3)) + '%">' + e + '</span>'; }).join('') + '</div>'), TYPES.eye.c);
     await new Promise(function (r) { Timer(L === 1 ? 7 : 6, r); });
-    return choose('eye', p, { html: '<div class="q d">Koliko je bilo ' + set[0] + ' ?</div>', opts: numOpts(n, 2), time: 15 });
+    return choose('eye', p, { html: '<div class="q d" data-say="Koliko je bilo ' + OKO[set[0]][1] + '?">Koliko je bilo ' + set[0] + ' ?</div>', opts: numOpts(n, 2), time: 15 });
   },
   echo: function (p) {
     return new Promise(function (res) {
@@ -492,7 +493,7 @@ var GAMES = {
       var bx = 2;
       function loop(now) {
         if (over) return;
-        var dt = Math.min(.05, (now - last) / 1000); last = now; next -= dt; flash -= dt;
+        var dt = GLAS.busy() ? 0 : Math.min(.05, (now - last) / 1000); last = now; next -= dt; flash -= dt;
         if (next <= 0) {
           next = [0, 1.35, 1.15, 1][L]; seen = Math.random() < .55 ? 1 : 0;
           var ln, pl = items.length ? items[items.length - 1].l : -1; do { ln = rnd(0, 4); } while (ln === pl);
@@ -613,7 +614,7 @@ async function chance(p) {
 }
 async function turn() {
   var p = G.p[G.turn]; save(); hide(); hud(); placeTokens(); camera();
-  $('#bar').innerHTML = '<span class="who d">Na potezu: ' + esc(p.name) + '</span><button class="b main" data-af>Baci kockicu</button><button class="b small">Meni</button>';
+  $('#bar').innerHTML = '<span class="who d">Na potezu: ' + esc(p.name) + '</span><button class="b main" data-af>Baci kockicu</button><button class="b small">Meni</button>'; GLAS.say(['Na potezu: ' + p.name]);
   var bs = $$('#bar .b'); lockUntil = Date.now() + 350; focus(bs[0]);
   while (await clicked(bs) === 1) { await menu(); focus(bs[0]); }
   $('#bar').innerHTML = '<span class="who d" style="margin:0">' + esc(p.name) + ' baca…</span>';
@@ -660,7 +661,7 @@ function home() {
   function cover(a, art, n, t, first) { return '<button class="b cover" data-a="' + a + '"' + (first ? ' data-af' : '') + '>' + art + '<span class="d">' + n + '</span><small>' + t + '</small></button>'; }
   function ph(f) { return '<div class="ph" style="background-image:url(foto-' + f + '.jpg)"></div>'; }
   show('<div class="scr home"><h1>Porodična igra</h1><div class="covers">' +
-    cover('grad', ph('kale'), 'Naš Beograd', 'Kupuj, gradi i pregovaraj', 1) + cover('svet', '<div class="lights">' + ph('hram') + '</div>', 'Svetla Beograda', 'Svi zajedno protiv mraka') + cover('go', '<div class="ph">' + VOLCANO + '</div>', 'Ekspedicija', 'Trka pre nego što vulkan proradi') +
+    cover('grad', ph('kale'), 'Naš Beograd', 'Kupuj, gradi i pregovaraj', 1) + cover('go', '<div class="ph">' + VOLCANO + '</div>', 'Ekspedicija', 'Trka pre nego što vulkan proradi') + cover('svet', '<div class="lights">' + ph('hram') + '</div>', 'Svetla Beograda', 'Svi zajedno protiv mraka') +
     '</div><div class="row crew">' + team.map(function (p) { return '<span>' + face(p.ch) + esc(p.name) + '</span>'; }).join('') + '</div><div class="row"><button class="b" data-a="team">Igrači i uzrast</button><button class="b" data-a="info">Za roditelje</button><button class="b" data-a="glas">Čitanje: ' + (GLAS.on() ? 'da' : 'ne') + '</button></div></div>', '#0e3b33');
   $$('.b', ov).forEach(function (b) { b.onclick = function () {
     var a = b.getAttribute('data-a'); sfx.tap();
@@ -698,7 +699,7 @@ function teamScreen(af) {
 }
 function begin(g) { if (window.GRAD) GRAD.on = false; $('#app').className = ''; buildBoard(); G = g; hud(); makeTokens(); turn(); setTimeout(function () { camera(true); }, 50); }
 
-window.TEKST = { TYPES: TYPES, CHANCE: CHANCE };
+window.TEKST = { OKO: OKO, TYPES: TYPES, CHANCE: CHANCE };
 window.EKS = { $: $, $$: $$, rnd: rnd, pick: pick, sleep: sleep, shuffle: shuffle, esc: esc, load: load, store: store, TYPES: TYPES, GAMES: GAMES, CH: CH, face: face, sfx: sfx, tone: tone,
   show: show, hide: hide, clicked: clicked, ask: ask, toast: toast, burst: burst, draw: draw, rollDice: rollDice, dieHtml: dieHtml, fit: fit, focus: focus, home: home, say: say, Timer: Timer, keys: function (f) { keys = f; },
   sound: function (v) { if (v !== undefined) { sound = v; store('zvuk', v); } return sound; }, lock: function () { lockUntil = Date.now() + 350; } };

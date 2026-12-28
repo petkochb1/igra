@@ -10,14 +10,14 @@ button:focus-visible,select:focus-visible{outline:4px solid #fff}
 #now{font-size:25px;min-height:76px;margin:8px 0}.lvl{height:9px;border-radius:5px;background:#0b2f29;overflow:hidden}.lvl i{display:block;height:100%;width:0;background:#5fd068}
 .w{background:#7a2f25;padding:12px 16px;border-radius:10px;margin-top:12px}.w:empty{display:none}ol{margin:6px 0 0;padding-left:24px}
 </style></head><body><main>
-<h1>Snimanje glasa za igru</h1>
-<p>Edge naglas čita sve tekstove, a ova stranica ih snima. Ukupno: <b id="cnt">…</b></p>
+<h1>Snimanje glasa: Naš Beograd i Ekspedicija</h1>
+<p>Edge naglas čita sve što piše u ove dve igre, a stranica to snima. Što si već snimio, ostaje sačuvano. Ukupno: <b id="cnt">…</b></p>
 <section><h2>1. Izaberi glas</h2><select id="v" aria-label="Glas"></select><button id="try">Poslušaj</button><div class="w" id="w1"></div></section>
 <section><h2>2. Snimaj</h2>
 <ol><li>Utišaj druge programe i obaveštenja, jer se snima sav zvuk računara.</li><li>Pritisni „Počni snimanje“.</li><li>U prozoru izaberi <b>Ceo ekran</b> (Entire screen) i uključi <b>Deli i zvuk sistema</b> (Also share system audio).</li><li>Ostavi ovu stranicu otvorenu i vidljivu dok ne završi. Slika ekrana se ne čuva.</li></ol>
 <button class="m" id="go">Počni snimanje</button><button id="pause" disabled>Pauza</button>
 <div class="bar"><i id="pb"></i></div><div id="st"></div><div id="now"></div><div class="lvl"><i id="lv"></i></div><div class="w" id="w2"></div></section>
-<section><h2>3. Sačuvaj</h2><p style="margin:0">Fajl <b>glas-snimak</b> prevuci u razgovor sa Klodom. On ga ubacuje u igru.</p><button class="m" id="save" disabled>Sačuvaj snimak</button><button id="reset">Obriši i kreni ispočetka</button></section>
+<section><h2>3. Sačuvaj</h2><p style="margin:0">Možeš da sačuvaš i samo deo, za probu. Fajl <b>glas-snimak</b> prevuci u razgovor sa Klodom. On ga ubacuje u igru.</p><button class="m" id="save" disabled>Sačuvaj snimak</button><button id="reset">Obriši i kreni ispočetka</button></section>
 </main><script>
 (async function () {
   var $ = function (i) { return document.getElementById(i); }, L = [], DB, voices = [], stream, audio, an, running = false, paused = false;
