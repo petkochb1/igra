@@ -140,6 +140,11 @@ function clicked(btns) {     // vraća indeks pritisnutog dugmeta
     btns.forEach(function (b, i) { b.onclick = function () { btns.forEach(function (x) { x.onclick = null; }); sfx.tap(); res(i); }; });
   });
 }
+async function ask(html, btns, color) {     // ekran sa dugmadima, vraća indeks izbora
+  show(html + '<div class="row">' + btns.map(function (t, i) { return t ? '<button class="b' + (i ? '' : ' main') + '"' + (i ? '' : ' data-af') + '>' + t + '</button>' : ''; }).join('') + '</div></div>', color);
+  var real = btns.map(function (t, i) { return t ? i : -1; }).filter(function (i) { return i >= 0; });
+  return real[await clicked($$('.row .b', ov))];
+}
 var toastT;
 function toast(t, ms) { var e = $('#toast'); e.textContent = t; e.className = 'in-v'; clearTimeout(toastT); toastT = setTimeout(function () { e.className = ''; }, ms || 2200); }
 
@@ -164,6 +169,7 @@ function fxLoop() {
 /* ---------- tabla ---------- */
 var PTS = [];
 function buildBoard() {
+  PTS.length = 0;
   var way = [[95, 610], [95, 120], [262, 120], [262, 585], [428, 585], [428, 120], [595, 120], [595, 585], [775, 585], [775, 460], [935, 460], [935, 585], [1100, 585], [1100, 120], [1265, 120], [1265, 585], [1440, 585], [1440, 150]];
   var R = 62, d = 'M' + way[0], i;
   for (i = 1; i < way.length; i++) {
@@ -227,14 +233,15 @@ function buildBoard() {
     '<div class="amb rocket" style="left:1342px;top:200px"><svg width="34" height="52" style="transform:rotate(90deg)"><path d="M17 0q14 16 10 36H7Q3 16 17 0z" fill="#fff"/><circle cx="17" cy="18" r="5" fill="#1682ad"/><path d="M7 26L0 40h8zM27 26l7 14h-8z" fill="#e0452f"/><path d="M11 37h12l-6 15z" fill="#ffc928"/></svg></div>';
 }
 function camera(instant) {
+  if (window.GRAD && GRAD.on) return GRAD.camera(instant);
   if (!PTS.length) return;
+  fit(G ? PTS[G.p[G.turn].pos][0] : PTS[0][0], instant);
+}
+function fit(px, instant) {
   var st = $('#stage'), W = st.clientWidth, H = st.clientHeight, w = $('#world'), s, x, y;
-  if (W / H > 1.45) { s = Math.min(W / 1600, H / 700); x = (W - 1600 * s) / 2; y = (H - 700 * s) / 2; }
-  else {               // uspravan telefon: kamera prati igrača
-    s = Math.max(H / 700, W / 1600); if (H < W / 1600 * 700) s = H / 700;
-    var p = G ? PTS[G.p[G.turn].pos] : PTS[0];
-    x = Math.min(0, Math.max(W - 1600 * s, W / 2 - p[0] * s)); y = (H - 700 * s) / 2;
-  }
+  if (W / H > 1.45) { s = Math.min(W / 1600, H / 700); x = (W - 1600 * s) / 2; }
+  else { s = H / 700; x = Math.min(0, Math.max(W - 1600 * s, W / 2 - px * s)); }   // uspravan telefon: kamera prati igrača
+  y = (H - 700 * s) / 2;
   w.style.transition = instant ? 'none' : '';
   w.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
 }
@@ -531,7 +538,7 @@ var GAMES = {
         if (!ds.length) { st.pop(); continue; }
         var d = pick(ds), n = (y + DY[d]) * C + x + DX[d]; w[cur][d] = 1; w[n][OP[d]] = 1; seen[n] = 1; st.push(n);
       }
-      var me = 0, door = C * Rw - 1, key = pick([C - 1, C * (Rw - 1)]), has = false, over = false, busy = false, trail = { 0: 1 };
+      var me = 0, door = C * Rw - 1, key = pick([C - 1, C * (Rw - 1)]), has = false, over = false, busy = false, wait = null, trail = { 0: 1 };
       show(frame('maze', p, '<div class="mz"><canvas class="g"></canvas><div class="dpad"><i></i><button class="b" data-d="U">▲</button><i></i><button class="b" data-d="L">◀</button><i></i><button class="b" data-d="R">▶</button><i></i><button class="b" data-d="D">▼</button><i></i></div></div>'), TYPES.maze.c);
       var rem = parseFloat(document.documentElement.style.fontSize), S = Math.floor(tall ? Math.min((innerWidth - rem * 3) / C, (innerHeight - rem * 24) / Rw) : Math.min((innerWidth - rem * 21) / C, (innerHeight - rem * 9) / Rw)), cv = $('canvas.g', ov), c = cv.getContext('2d');
       cv.width = C * S + 8; cv.height = Rw * S + 8;
@@ -546,7 +553,7 @@ var GAMES = {
         c.fillStyle = CH[p.ch].c; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc((me % C + .5) * S, (Math.floor(me / C) + .5) * S, S * .32, 0, 7); c.fill(); c.stroke();
       }
       async function go(d) {      // klizi do sledeće raskrsnice, da ne treba sto pritisaka
-        if (over || busy) return; busy = true;
+        if (over) return; if (busy) { wait = d; return; } busy = true;
         while (w[me][d] && !over) {
           me += DX[d] + DY[d] * C; trail[me] = 1;
           if (me === key && !has) { has = true; sfx.zip(); }
@@ -554,7 +561,7 @@ var GAMES = {
           if (me === door && has) { fin(true); break; }
           if (Object.keys(w[me]).length !== 2 || !w[me][d]) break;
         }
-        busy = false;
+        busy = false; if (wait) { d = wait; wait = null; go(d); }
       }
       function fin(ok) { if (over) return; over = true; t.stop(); if (ok) sfx.ok(); else sfx.no(); setTimeout(function () { res({ ok: ok, info: ok ? 'Vrata su otvorena!' : has ? 'Ključ je bio tu, falila su samo vrata.' : 'Ključ je ostao u lavirintu.' }); }, 700); }
       $$('.dpad .b', ov).forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-d')); }; });
@@ -645,7 +652,7 @@ async function finish() {
   sfx.win(); burst('conf', 160);
   show('<div class="scr"><h1>' + (win.length > 1 ? 'Nerešeno!' : 'Pobeda: ' + esc(s[0].name) + '!') + '</h1><div class="pod">' + s.map(function (p) {
     return '<div>' + face(p.ch) + '<div class="st" style="min-height:' + (6.5 + 5 * (top ? p.stars / top : 0)) + 'rem"><b>' + esc(p.name) + '</b><span class="d">⭐ ' + p.stars + '</span>' + best(p) + '</div></div>';
-  }).join('') + '</div><button class="b main" data-af>Nova partija</button></div>', '#33256e');
+  }).join('') + '</div><button class="b main" data-af>Početni ekran</button></div>', '#33256e');
   await clicked([$('.b', ov)]); home();
 }
 
@@ -653,9 +660,9 @@ async function finish() {
 var team = load('tim') || [{ name: 'Mama', ch: 0, lvl: 3 }, { name: 'Tata', ch: 4, lvl: 3 }, { name: 'Starije', ch: 1, lvl: 2 }, { name: 'Mlađe', ch: 2, lvl: 1 }];
 function home(af) {
   var old = load('partija');
-  show('<div class="scr home"><h1>Ekspedicija</h1><p class="lead" style="margin:.3rem auto .4rem">Kroz džunglu, okean i svemir, pre nego što vulkan eruptira.</p><div class="cards">' + team.map(function (p, i) {
+  show('<div class="scr home"><h1>Porodična igra</h1><p class="lead" style="margin:.3rem auto .4rem">Izaberite likove i uzrast, pa igru.</p><div class="cards">' + team.map(function (p, i) {
     return '<div class="card"><button class="b ch" data-a="ch" data-i="' + i + '" aria-label="Promeni lika">' + face(p.ch) + '</button><input class="in" maxlength="10" data-i="' + i + '" aria-label="Ime" value="' + esc(p.name) + '"><button class="b small" data-a="lvl" data-i="' + i + '">' + LEVELS[p.lvl] + '</button>' + (team.length > 1 ? '<button class="b small" data-a="del" data-i="' + i + '">Ukloni</button>' : '') + '</div>';
-  }).join('') + '</div><div class="row">' + (old ? '<button class="b main" data-a="cont" data-af>Nastavi partiju</button>' : '') + '<button class="b main" data-a="go"' + (old ? '' : ' data-af') + '>Nova partija</button>' + (team.length < 6 ? '<button class="b" data-a="add">Dodaj igrača</button>' : '') + '<button class="b" data-a="help">Kako se igra</button></div></div>', '#0e3b33');
+  }).join('') + '</div><div class="row">' + '<button class="b main" data-a="grad" data-af>Naš Beograd</button><button class="b main" data-a="go">Ekspedicija</button>' + (team.length < 6 ? '<button class="b" data-a="add">Dodaj igrača</button>' : '') + '</div></div>', '#0e3b33');
   function sel(a, i) { return $('[data-a="' + a + '"][data-i="' + i + '"]', ov); }
   if (af) focus(sel(af[0], af[1]));
   $$('.in', ov).forEach(function (e) { e.oninput = function () { team[+e.getAttribute('data-i')].name = e.value.trim() || 'Igrač'; store('tim', team); }; });
@@ -667,15 +674,23 @@ function home(af) {
       if (a === 'del') team.splice(i, 1);
       if (a === 'add') { var f = 0; while (taken(f)) f++; team.push({ name: 'Igrač ' + (team.length + 1), ch: f, lvl: 2 }); }
       store('tim', team);
-      if (a === 'help') return rules().then(function () { home(); });
-      if (a === 'go') return begin({ p: team.map(function (q) { return { name: q.name, ch: q.ch, lvl: q.lvl, pos: 0, stars: 0, help: true, done: false, good: {}, tot: {} }; }), turn: 0, lava: 0, last: false });
-      if (a === 'cont') return begin(old);
+      if (a === 'grad') return GRAD.start(team);
+      if (a === 'go') return (async function () {
+        if (old) {
+          var k = await ask('<div class="scr"><h2>Ekspedicija</h2><p class="lead">Imate započetu partiju.</p>', ['Nastavi partiju', 'Nova partija', 'Nazad'], '#0e3b33');
+          if (k === 0) return begin(old); if (k === 2) return home();
+        }
+        begin({ p: team.map(function (q) { return { name: q.name, ch: q.ch, lvl: q.lvl, pos: 0, stars: 0, help: true, done: false, good: {}, tot: {} }; }), turn: 0, lava: 0, last: false });
+      })();
       home(a === 'del' ? null : a === 'add' ? ['ch', team.length - 1] : [a, i]);
     };
   });
 }
-function begin(g) { G = g; hud(); makeTokens(); turn(); setTimeout(function () { camera(true); }, 50); }
+function begin(g) { if (window.GRAD) GRAD.on = false; $('#app').className = ''; buildBoard(); G = g; hud(); makeTokens(); turn(); setTimeout(function () { camera(true); }, 50); }
 
+window.EKS = { $: $, $$: $$, rnd: rnd, pick: pick, sleep: sleep, shuffle: shuffle, esc: esc, load: load, store: store, TYPES: TYPES, GAMES: GAMES, CH: CH, face: face, sfx: sfx, tone: tone,
+  show: show, hide: hide, clicked: clicked, ask: ask, toast: toast, burst: burst, draw: draw, rollDice: rollDice, fit: fit, focus: focus, home: home, say: say,
+  sound: function (v) { if (v !== undefined) { sound = v; store('zvuk', v); } return sound; }, lock: function () { lockUntil = Date.now() + 350; } };
 buildBoard(); resize(); addEventListener('resize', resize); home();
 // Alat za proveru: otvori stranicu sa #test=math (ili drugom igrom) i dodaj ,1 ,2 ,3 za nivo.
 var tm = /#test=(\w+)(?:,(\d))?/.exec(location.hash);

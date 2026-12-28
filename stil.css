@@ -110,7 +110,7 @@ canvas.g{display:block;border-radius:1.2rem;touch-action:none;max-width:100%}
 #dice{position:fixed;left:50%;top:50%;margin:-4.5rem 0 0 -4.5rem;z-index:20}
 #dice.roll .die{animation:roll .3s linear infinite}
 @keyframes roll{50%{transform:translateY(-3rem) rotate(180deg)}100%{transform:rotate(360deg)}}
-#toast{position:fixed;left:50%;top:6rem;transform:translate(-50%,-14rem);z-index:40;background:var(--sun);color:var(--ink);padding:.8rem 2rem;border-radius:1rem;font-size:1.7rem;transition:transform .35s;text-align:center;pointer-events:none;max-width:92%;font-weight:900}
+#toast{position:fixed;left:50%;top:6rem;transform:translate(-50%,-14rem);z-index:40;background:var(--sun);color:var(--ink);padding:.8rem 2rem;border-radius:1rem;font-size:1.7rem;transition:transform .35s;text-align:center;pointer-events:none;width:max-content;max-width:92%;font-weight:900}
 #toast.in-v{transform:translate(-50%,0)}
 
 /* početni ekran i kraj */
@@ -154,3 +154,49 @@ canvas.g{display:block;border-radius:1.2rem;touch-action:none;max-width:100%}
   .pod>div{width:5.8rem;margin:0 .15rem}.pod svg{width:4rem;height:4.7rem}.pod .st{font-size:.85rem;padding:.4rem .2rem}.pod .st .d{font-size:1.4rem}
 }
 @media (prefers-reduced-motion:reduce){.amb,.tok.me>div,.quake{animation:none}}
+
+/* ---------- Naš Beograd ---------- */
+.coin{display:inline-block;width:1.15em;height:1.15em;border-radius:50%;background:#ffc928;border:.16em solid #d18a0c;vertical-align:-.2em;margin:0 .15em}
+.grad #hud{background:#17324f}.grad #bar{background:#17324f}
+.grad #stage{background:#7fb77e}
+.round{font-size:1.15rem;white-space:nowrap}
+.tile{position:absolute;width:177.8px;height:140px;padding:3px}
+.tile>div{position:relative;width:100%;height:100%;background:#fffaf0;border-radius:10px;overflow:hidden;border:5px solid #fffaf0;color:var(--ink)}
+.tile .band{height:25px;display:flex;align-items:center;justify-content:space-between;padding:0 7px;color:#fff;font-size:16px;font-weight:900;border-radius:5px}
+.tile .nm{font-size:17px;line-height:17px;font-weight:900;padding:4px 4px 0;text-align:left}
+.tile .im{position:absolute;left:2px;bottom:0;width:68px;height:68px}
+.tile .em{position:absolute;left:6px;bottom:6px;font-size:46px;line-height:1}
+.tile.sp>div{color:#fff}.tile.sp .nm{font-size:20px;line-height:21px;padding:9px}
+.tile.sp small{display:block;font-size:14px;line-height:15px;margin-top:3px}
+.tile.hit{z-index:3;animation:pop .4s}
+.pan{position:absolute;left:178px;top:140px;width:1244px;height:420px;overflow:hidden;border-radius:12px;transition:background 3s}
+.pan>svg{position:absolute;left:0;top:0}
+.lot{position:absolute;width:120px;height:120px;transform-origin:50% 100%}
+.lot svg{width:100%;height:100%;display:block;overflow:visible}
+.lot.new{animation:grow .8s ease-out}
+@keyframes grow{0%{transform:scale(1.1,0)}55%{transform:scale(.88,1.22)}78%{transform:scale(1.07,.93)}100%{transform:none}}
+.dusk{position:absolute;left:0;top:0;width:100%;height:100%;background:#1c1550;opacity:0;transition:opacity 3s;pointer-events:none}
+.boat{animation:sail 34s linear infinite}.tram{animation:sail 21s linear infinite reverse}
+@keyframes sail{from{transform:translateX(-160px)}to{transform:translateX(1290px)}}
+.grad .tok{width:58px;height:70px;left:-29px;top:-68px}
+.ape{position:absolute;left:0;top:0;font-size:44px;line-height:1;transition:transform .8s ease-in-out;z-index:18}
+.ape svg{width:58px;height:58px;display:block}
+.brk{position:absolute;right:6px;bottom:8px;background:#b92f2f;color:#fff;font-size:15px;font-weight:900;border-radius:6px;padding:2px 7px}
+.cat svg{width:9rem;height:9rem;margin-top:.8rem}.bigart svg{width:17rem;height:17rem}
+.ppl .b svg{display:block;width:5rem;height:5.8rem;margin:0 auto .2rem}
+.lung{width:13rem;height:13rem;border-radius:50%;background:#7fd0e6;margin-bottom:1.6rem;transform:scale(.5);transition:transform 3.1s ease-in-out}.lung.in{transform:scale(1)}
+.fly{position:fixed;left:0;top:0;z-index:60;font-size:1.7rem;pointer-events:none}
+.deed{background:#fffaf0;color:var(--ink);border-radius:1.4rem;padding:0 0 1.1rem;width:36rem;max-width:100%;overflow:hidden}
+.deed .hd{color:#fff;padding:.7rem 1rem;font-size:2rem}
+.deed .bd{display:flex;align-items:center;text-align:left;padding:.8rem 1.4rem .2rem;font-size:1.2rem;line-height:1.35}
+.deed .bd svg{width:10.5rem;height:10.5rem;flex:none;margin-right:1.3rem}
+.deed .big-ic{line-height:1.4}
+.deed .lead{margin:.4rem 1.4rem .8rem;font-size:1.35rem;max-width:none}
+.deed .b:not(.main){background:#e4dcf5}
+.deed .b:focus{box-shadow:0 0 0 .2rem #fff,0 0 0 .5rem var(--ink)}
+.props{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:.9rem;width:100%;max-width:66rem;margin:1rem auto}
+.props .b{font-size:1rem;padding:.5rem;border-top:.8rem solid;line-height:1.15}
+.props .b svg{width:5.2rem;height:5.2rem;display:block;margin:0 auto .2rem}
+.props small{display:block;font-size:.9rem}
+@media (orientation:portrait) and (max-width:900px){.props{grid-template-columns:repeat(2,1fr)}.deed .hd{font-size:1.5rem}.deed .bd{padding:.6rem .9rem;font-size:1.05rem}.deed .bd svg{width:6.5rem;height:6.5rem;margin-right:.7rem}.round{margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.boat,.tram{animation:none}}
