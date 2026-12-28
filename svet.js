@@ -39,13 +39,13 @@ M.signali = { n: 'Tajni signali', i: '📡', c: '#0f5c8c', d: 'Svako zna samo sv
   for (var i = 0; i < 4; i++) own.push(o[i % o.length]);
   for (var j = 0; j < Math.min(4, o.length); j++) {
     await page('#0f5c8c', '<div class="big-ic">🙈</div><h2>Gleda samo ' + nm(c, o[j]) + '</h2><p class="lead">Svi ostali zatvaraju oči.</p>', ['Pokaži moj znak']);
-    await page('#0f5c8c', '<p class="lead">Kad ugledaš ovo, reci kapitenu smer:</p><div class="row">' + sy.map(function (s, n) { return own[n] === o[j] ? '<div class="rulec">' + s + '<b>' + A[dir[n]] + '</b></div>' : ''; }).join('') + '</div>', ['Zapamćeno, sakrij']);
+    await page('#0f5c8c', '<p class="lead tih">Kad ugledaš ovo, reci kapitenu smer:</p><div class="row">' + sy.map(function (s, n) { return own[n] === o[j] ? '<div class="rulec">' + s + '<b>' + A[dir[n]] + '</b></div>' : ''; }).join('') + '</div>', ['Zapamćeno, sakrij']);
   }
   await page('#0f5c8c', '<div class="big-ic">🚋</div><h2>Vozi ' + nm(c, c.k) + '</h2><p class="lead">Govori samo onaj čiji je znak na ekranu. Kapiten sluša i pritiska strelicu.</p>', ['Krećemo']);
   var N = c.h ? 12 : 9, need = c.h ? 10 : 7, ok = 0, last = -1;
   for (i = 0; i < N; i++) {
     var n; do { n = rnd(0, 3); } while (n === last); last = n;
-    var g = play('<div class="rule d">Tačno: ' + ok + ' od potrebnih ' + need + ' &nbsp; Ostalo: ' + (N - i) + '</div><div class="sig pop">' + sy[n] + '</div><div class="pads sm">' + A.map(function (a, q) { return '<button class="pad pad' + q + '" style="opacity:1">' + a + '</button>'; }).join('') + '</div>', '#0f5c8c', (c.h ? 5 : 7) - i * .2);
+    var g = play('<div class="rule d tih">Tačno: ' + ok + ' od potrebnih ' + need + ' &nbsp; Ostalo: ' + (N - i) + '</div><div class="sig pop">' + sy[n] + '</div><div class="pads sm">' + A.map(function (a, q) { return '<button class="pad pad' + q + '" style="opacity:1">' + a + '</button>'; }).join('') + '</div>', '#0f5c8c', (c.h ? 5 : 7) - i * .2);
     $$('.pad').forEach(function (b, q) { b.onclick = function () { g.end(q); }; });
     E.keys(function (k) { if (k in KEY) g.end(KEY[k]); return true; });
     var a = await g.done, good = a === dir[n]; if (good) { ok++; sfx.ok(); } else sfx.no();
@@ -129,7 +129,7 @@ M.dogovor = { n: 'Dogovor', i: '🤝', c: '#1d6b45', d: 'Dvoje dele šest stvari
   var a = c.k, b = pick(names(c)), it = shuffle(STV).slice(0, 6), fa = [0, 1, 2], fb = [2, 3, 4], ord = shuffle([0, 1, 2, 3, 4, 5]), own = {}, two = [[a, fa], [b, fb]];
   for (var j = 0; j < 2; j++) {
     await page('#1d6b45', '<div class="big-ic">🙈</div><h2>Gleda samo ' + nm(c, two[j][0]) + '</h2><p class="lead">Ostali zatvaraju oči.</p>', ['Šta je meni važno?']);
-    await page('#1d6b45', '<p class="lead">Tebi su najvažnije ove tri stvari:</p><div class="row">' + two[j][1].map(function (n) { return '<div class="rulec sm">' + it[n] + '</div>'; }).join('') + '</div><p class="lead">Trebaju ti bar dve. Pitaj i drugog šta je njemu važno.</p>', ['Zapamćeno, sakrij']);
+    await page('#1d6b45', '<p class="lead tih">Tebi su najvažnije ove tri stvari:</p><div class="row">' + two[j][1].map(function (n) { return '<div class="rulec sm">' + it[n] + '</div>'; }).join('') + '</div><p class="lead">Trebaju ti bar dve. Pitaj i drugog šta je njemu važno.</p>', ['Zapamćeno, sakrij']);
   }
   var g = play('<div class="rule d">' + nm(c, a) + ' i ' + nm(c, b) + ' razgovaraju i dele</div><p>Pritisak na stvar menja čija je. Ostali slušaju i ne sufliraju.</p><div class="props six">' + ord.map(function (n) { return '<button class="b" data-n="' + n + '"><span class="em2">' + it[n].split(' ')[0] + '</span>' + it[n].split(' ')[1] + '<small>ničije</small></button>'; }).join('') + '</div><button class="b main" id="dg">Dogovorili smo se</button>', '#1d6b45', c.h ? 60 : 100);
   $$('.six .b').forEach(function (e) { e.onclick = function () { var n = e.getAttribute('data-n'), o = own[n] === undefined ? a : own[n] === a ? b : a; own[n] = o; e.style.borderColor = E.CH[c.p[o].ch].c; $('small', e).textContent = c.p[o].name; sfx.tap(); }; });
@@ -142,7 +142,7 @@ M.dogovor = { n: 'Dogovor', i: '🤝', c: '#1d6b45', d: 'Dvoje dele šest stvari
 var RECI = ['sladoled:hladno,leto', 'škola:učiteljica,đak', 'zima:sneg,hladno', 'kišobran:kiša,pokisnuti', 'fudbal:lopta,gol', 'zubar:zub,bol', 'most:reka,preko', 'rođendan:torta,poklon', 'pingvin:ptica,led', 'telefon:zvati,ekran', 'krevet:spavati,soba', 'vatrogasac:vatra,crveno', 'pas:lajati,ljubimac', 'dinosaurus:izumro,veliki', 'more:voda,leto', 'biblioteka:knjiga,čitati', 'svemir:zvezda,raketa', 'pica:sir,Italija', 'doktor:bolestan,lek', 'lift:zgrada,gore', 'robot:mašina,metal', 'duga:kiša,boje', 'tajna:reći,niko', 'drug:igrati,škola', 'strah:mrak,plašiti', 'pobeda:prvi,izgubiti', 'pomoć:teško,pomoći', 'tramvaj:šine,voziti', 'ogledalo:lice,videti', 'san:noć,spavati', 'vulkan:lava,planina', 'gusar:brod,blago', 'mapa:put,blago', 'kuvar:hrana,jesti', 'budilnik:jutro,zvoni', 'poverenje:verovati,tajna', 'izvini:greška,ljut', 'strpljenje:čekati,mirno'];
 M.reci = { n: 'Zabranjene reči', i: '🤐', c: '#0d7a72', d: 'Kapiten objašnjava pojam, ali dve reči ne sme da kaže. Ostali okreću leđa ekranu i pogađaju.', ok: function (c) { return c.p.length > 1; }, f: async function (c) {
   await page('#0d7a72', '<div class="big-ic">🔄</div><h2>Svi osim kapitena okreću leđa ekranu</h2>', ['Okrenuli smo se']);
-  var need = c.h ? 6 : [0, 3, 4, 5][c.p[c.k].lvl], ok = 0, g = play('<div class="rule d" id="rn"></div><div class="huge d" id="rw"></div><p class="lead" id="rz"></p><div class="row"><button class="b main" data-af>Pogodili!</button><button class="b">Preskoči</button></div>', '#0d7a72', 80);
+  var need = c.h ? 6 : [0, 3, 4, 5][c.p[c.k].lvl], ok = 0, g = play('<div class="rule d tih" id="rn"></div><div class="huge d" id="rw"></div><p class="lead" id="rz"></p><div class="row"><button class="b main" data-af>Pogodili!</button><button class="b">Preskoči</button></div>', '#0d7a72', 80);
   function next() { var w = draw('reci3', RECI).split(':'); $('#rn').textContent = 'Pogođeno: ' + ok + ' od ' + need; $('#rw').textContent = w[0]; $('#rz').innerHTML = 'Ne smeš da kažeš: <b>' + w[1].replace(',', '</b> i <b>') + '</b>'; }
   var b = $$('#ov .b'); b[0].onclick = function () { ok++; sfx.ok(); if (ok >= need) g.end(true); else next(); }; b[1].onclick = function () { sfx.tap(); next(); }; next(); E.focus(b[0]);
   return !!(await g.done);
@@ -288,5 +288,6 @@ async function info() {
   if (i === 1) await page('#0e3b33', '<h2>Fotografije</h2><p class="lead" style="font-size:1rem;text-align:left;max-width:56rem">Izvor je Wikimedia Commons. Slike su smanjene i isečene, a u igri i zatamnjene.<br><br>' + IDS.map(function (k) { var f = FOTO[k]; return '<b>' + L[k][0] + '</b>: ' + (f ? '<a href="' + f.u + '" target="_blank" rel="noopener" class="lat">' + esc(f.a) + '</a>, <span class="lat">' + f.l + '</span>' : ''); }).join('<br>') + '</p>', ['Nazad']);
   E.home();
 }
+TEKST.L = L; TEKST.M = M; TEKST.ZNAM = ZNAM; TEKST.MISAO = MISAO; TEKST.DIL = DIL;
 window.SVET = { start: start, info: info, M: M, run: run, img: img };
 })();

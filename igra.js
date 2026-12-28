@@ -73,19 +73,8 @@ var sfx = {
   win: function () { [523, 523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { tone(f, .26, 'triangle', i * .14, .2); }); },
   zip: function () { for (var i = 0; i < 9; i++) tone(280 + i * 90, .08, 'sine', i * .045); }
 };
-// Čitanje naglas samo ako postoji prirodan srpski glas (npr. Microsoft Edge "Natural").
-// Robotski sistemski glasovi i zamene na drugim jezicima se namerno ne koriste.
-function voice() {
-  try { return speechSynthesis.getVoices().filter(function (x) { return /^sr/i.test(x.lang) && /natural/i.test(x.name); })[0]; } catch (e) { return null; }
-}
-function say(p, text) {
-  var v = sound && p.lvl === 1 && voice();
-  if (!v) return;
-  speechSynthesis.cancel();
-  var u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = .95; speechSynthesis.speak(u);
-}
-function hush() { try { speechSynthesis.cancel(); } catch (e) {} }
-voice();
+function say() {}                     // čitanje sada radi glas.js za svaki ekran
+function hush() { GLAS.stop(); }
 
 /* ---------- veličina i navigacija daljincem ---------- */
 var ov = $('#ov'), keys = null, lockUntil = 0;
@@ -138,7 +127,7 @@ function show(html, color) {
   keys = null; ov.style.setProperty('--c', color || '#1f7a52'); ov.innerHTML = html; ov.hidden = false; ov.scrollTop = 0;
   lockUntil = Date.now() + 350;
   focus($('[data-af]', ov) || focusables()[0]);
-  ov.scrollTop = 0;
+  ov.scrollTop = 0; GLAS.screen(ov);
 }
 function hide() { ov.hidden = true; ov.innerHTML = ''; keys = null; hush(); }
 function clicked(btns) {     // vraća indeks pritisnutog dugmeta
@@ -318,6 +307,7 @@ function Timer(sec, end) {
   var left = sec, last = performance.now(), dead = false, el = $('.time', ov), bar = $('.time i', ov), tick = Math.ceil(sec);
   function step(t) {
     if (dead) return;
+    if (GLAS.busy()) { last = t; requestAnimationFrame(step); return; }      // dok glas čita, vreme stoji
     left -= Math.min(.25, (t - last) / 1000); last = t;       // pauzira se kad je ekran sakriven
     if (left <= 0) { bar.style.transform = 'scaleX(0)'; dead = true; end(); return; }
     bar.style.transform = 'scaleX(' + left / sec + ')';
@@ -448,7 +438,7 @@ var GAMES = {
     var w = draw('panto' + p.lvl, SADRZAJ.pantomima[p.lvl]);
     show('<div class="scr"><div class="big-ic">🙈</div><h2>Svi osim igrača zatvaraju oči!</h2><p class="lead">Glumi: ' + esc(p.name) + '. Niko drugi ne sme da vidi pojam.</p><button class="b main" data-af>Pokaži pojam</button></div>', TYPES.act.c);
     await clicked([$('.b', ov)]);
-    show('<div class="scr"><p class="lead">Glumi ovo, bez reči i zvukova:</p><div class="huge d">' + esc(w) + '</div><button class="b main" data-af>Zapamćeno, sakrij</button></div>', TYPES.act.c);
+    show('<div class="scr tih"><p class="lead">Glumi ovo, bez reči i zvukova:</p><div class="huge d">' + esc(w) + '</div><button class="b main" data-af>Zapamćeno, sakrij</button></div>', TYPES.act.c);
     await clicked([$('.b', ov)]);
     show(frame('act', p, '<div class="big-ic">🎭</div><h2>Otvorite oči i pogađajte!</h2><div class="row" style="margin-top:1.5rem"><button class="b main" data-af>Pogodili smo!</button><button class="b">Odustajemo</button></div>'), TYPES.act.c);
     var t, r = await Promise.race([clicked($$('.b', ov)), new Promise(function (x) { t = Timer(60, function () { x(9); }); })]);
@@ -671,9 +661,10 @@ function home() {
   function ph(f) { return '<div class="ph" style="background-image:url(foto-' + f + '.jpg)"></div>'; }
   show('<div class="scr home"><h1>Porodična igra</h1><div class="covers">' +
     cover('grad', ph('kale'), 'Naš Beograd', 'Kupuj, gradi i pregovaraj', 1) + cover('svet', '<div class="lights">' + ph('hram') + '</div>', 'Svetla Beograda', 'Svi zajedno protiv mraka') + cover('go', '<div class="ph">' + VOLCANO + '</div>', 'Ekspedicija', 'Trka pre nego što vulkan proradi') +
-    '</div><div class="row crew">' + team.map(function (p) { return '<span>' + face(p.ch) + esc(p.name) + '</span>'; }).join('') + '</div><div class="row"><button class="b" data-a="team">Igrači i uzrast</button><button class="b" data-a="info">Za roditelje</button></div></div>', '#0e3b33');
+    '</div><div class="row crew">' + team.map(function (p) { return '<span>' + face(p.ch) + esc(p.name) + '</span>'; }).join('') + '</div><div class="row"><button class="b" data-a="team">Igrači i uzrast</button><button class="b" data-a="info">Za roditelje</button><button class="b" data-a="glas">Čitanje: ' + (GLAS.on() ? 'da' : 'ne') + '</button></div></div>', '#0e3b33');
   $$('.b', ov).forEach(function (b) { b.onclick = function () {
     var a = b.getAttribute('data-a'); sfx.tap();
+    if (a === 'glas') { GLAS.on(!GLAS.on()); return home(); }
     if (a === 'team') return teamScreen(); if (a === 'svet') return SVET.start(team); if (a === 'info') return SVET.info(); if (a === 'grad') return GRAD.start(team); expedition();
   }; });
 }
@@ -707,6 +698,7 @@ function teamScreen(af) {
 }
 function begin(g) { if (window.GRAD) GRAD.on = false; $('#app').className = ''; buildBoard(); G = g; hud(); makeTokens(); turn(); setTimeout(function () { camera(true); }, 50); }
 
+window.TEKST = { TYPES: TYPES, CHANCE: CHANCE };
 window.EKS = { $: $, $$: $$, rnd: rnd, pick: pick, sleep: sleep, shuffle: shuffle, esc: esc, load: load, store: store, TYPES: TYPES, GAMES: GAMES, CH: CH, face: face, sfx: sfx, tone: tone,
   show: show, hide: hide, clicked: clicked, ask: ask, toast: toast, burst: burst, draw: draw, rollDice: rollDice, dieHtml: dieHtml, fit: fit, focus: focus, home: home, say: say, Timer: Timer, keys: function (f) { keys = f; },
   sound: function (v) { if (v !== undefined) { sound = v; store('zvuk', v); } return sound; }, lock: function () { lockUntil = Date.now() + 350; } };

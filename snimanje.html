@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Snimanje glasa za Porodičnu igru</title>
+<style>
+body{margin:0;background:#0e3b33;color:#fff;font:600 19px/1.5 "Segoe UI",Nunito,sans-serif}main{max-width:820px;margin:0 auto;padding:34px 20px 60px}
+h1{font-size:34px;margin:0 0 6px;color:#ffc928}h2{font-size:22px;margin:0 0 8px}section{background:#1f5f4a;border-radius:16px;padding:20px 24px;margin-top:18px}
+button,select{font:inherit;border:0;border-radius:10px;padding:11px 20px;margin:6px 8px 0 0;background:#fff3d1;color:#1b1740;cursor:pointer}button.m{background:#ffc928;font-weight:800}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible{outline:4px solid #fff}
+.bar{height:18px;border-radius:9px;background:#0b2f29;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:#ffc928}
+#now{font-size:25px;min-height:76px;margin:8px 0}.lvl{height:9px;border-radius:5px;background:#0b2f29;overflow:hidden}.lvl i{display:block;height:100%;width:0;background:#5fd068}
+.w{background:#7a2f25;padding:12px 16px;border-radius:10px;margin-top:12px}.w:empty{display:none}ol{margin:6px 0 0;padding-left:24px}
+</style></head><body><main>
+<h1>Snimanje glasa za igru</h1>
+<p>Edge naglas čita sve tekstove, a ova stranica ih snima. Ukupno: <b id="cnt">…</b></p>
+<section><h2>1. Izaberi glas</h2><select id="v" aria-label="Glas"></select><button id="try">Poslušaj</button><div class="w" id="w1"></div></section>
+<section><h2>2. Snimaj</h2>
+<ol><li>Utišaj druge programe i obaveštenja, jer se snima sav zvuk računara.</li><li>Pritisni „Počni snimanje“.</li><li>U prozoru izaberi <b>Ceo ekran</b> (Entire screen) i uključi <b>Deli i zvuk sistema</b> (Also share system audio).</li><li>Ostavi ovu stranicu otvorenu i vidljivu dok ne završi. Slika ekrana se ne čuva.</li></ol>
+<button class="m" id="go">Počni snimanje</button><button id="pause" disabled>Pauza</button>
+<div class="bar"><i id="pb"></i></div><div id="st"></div><div id="now"></div><div class="lvl"><i id="lv"></i></div><div class="w" id="w2"></div></section>
+<section><h2>3. Sačuvaj</h2><p style="margin:0">Fajl <b>glas-snimak</b> prevuci u razgovor sa Klodom. On ga ubacuje u igru.</p><button class="m" id="save" disabled>Sačuvaj snimak</button><button id="reset">Obriši i kreni ispočetka</button></section>
+</main><script>
+(async function () {
+  var $ = function (i) { return document.getElementById(i); }, L = [], DB, voices = [], stream, audio, an, running = false, paused = false;
+  var sleep = function (m) { return new Promise(function (r) { setTimeout(r, m); }); };
+  L = await (await fetch('tekstovi.json')).json();
+  DB = await new Promise(function (r, x) { var q = indexedDB.open('glas', 1); q.onupgradeneeded = function () { q.result.createObjectStore('k'); }; q.onsuccess = function () { r(q.result); }; q.onerror = x; });
+  function db(mode, f) { return new Promise(function (r, x) { var t = DB.transaction('k', mode), q = f(t.objectStore('k')); t.oncomplete = function () { r(q && q.result); }; t.onerror = x; }); }
+  function id(i) { return $('v').value + '|' + L[i]; }
+  function load() {
+    voices = speechSynthesis.getVoices().filter(function (v) { return /^sr/i.test(v.lang) && /natural/i.test(v.name); }).sort(function (a) { return /sophie/i.test(a.name) ? -1 : 1; });
+    var old = $('v').value; $('v').innerHTML = voices.map(function (v) { return '<option value="' + v.name + '">' + (/sophie/i.test(v.name) ? 'Sophie (ženski)' : /nicholas/i.test(v.name) ? 'Nicholas (muški)' : v.name) + '</option>'; }).join(''); if (old) $('v').value = old;
+    $('w1').textContent = voices.length ? '' : 'Nema srpskog prirodnog glasa. Otvori ovu stranicu u Microsoft Edge-u i proveri internet.'; $('go').disabled = $('try').disabled = !voices.length; if (voices.length) prog();
+  }
+  function speak(t) { return new Promise(function (r) { var u = new SpeechSynthesisUtterance(t), done = false, f = function (ok) { return function () { if (!done) { done = true; clearTimeout(k); r(ok); } }; }; u.voice = voices.find(function (v) { return v.name === $('v').value; }); u.lang = 'sr-RS'; u.rate = .95; u.onend = f(true); u.onerror = f(false); var k = setTimeout(function () { speechSynthesis.cancel(); f(false)(); }, 9000 + t.length * 150); speechSynthesis.speak(u); }); }
+  async function have() { var k = await db('readonly', function (s) { return s.getAllKeys(); }), m = {}; k.forEach(function (x) { m[x] = 1; }); return m; }
+  async function prog() {
+    var m = await have(), n = 0, left = 0; L.forEach(function (t, i) { if (m[id(i)]) n++; else left += 1.6 + t.length * .075; });
+    $('pb').style.width = n / L.length * 100 + '%'; $('st').textContent = 'Snimljeno ' + n + ' od ' + L.length + (n < L.length ? '. Ostalo oko ' + Math.max(1, Math.round(left / 60)) + ' min.' : '. Gotovo!'); $('save').disabled = !n; return n;
+  }
+  async function rec(t) {     // jedan tekst: snimi, izmeri jačinu, vrati snimak
+    var r = new MediaRecorder(audio, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 64000 }), c = [], peak = 0, d = new Float32Array(an.fftSize);
+    r.ondataavailable = function (e) { if (e.data.size) c.push(e.data); };
+    var tm = setInterval(function () { an.getFloatTimeDomainData(d); for (var i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i])); $('lv').style.width = Math.min(100, peak * 130) + '%'; }, 40);
+    r.start(); await sleep(120); var ok = await speak(t); await sleep(350); clearInterval(tm);
+    var s = new Promise(function (q) { r.onstop = q; }); r.stop(); await s; return { ok: ok, peak: peak, b: new Blob(c, { type: 'audio/webm' }) };
+  }
+  $('go').onclick = async function () {
+    if (running) return; $('w2').textContent = '';
+    try { stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false }, systemAudio: 'include', selfBrowserSurface: 'include', monitorTypeSurfaces: 'include' }); } catch (e) { $('w2').textContent = 'Snimanje nije dozvoljeno. Pritisni ponovo i izaberi Ceo ekran.'; return; }
+    if (!stream.getAudioTracks().length) { stream.getTracks().forEach(function (t) { t.stop(); }); $('w2').textContent = 'Zvuk nije uključen. Pritisni ponovo, izaberi Ceo ekran i uključi „Deli i zvuk sistema“.'; return; }
+    audio = new MediaStream(stream.getAudioTracks()); var ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(audio).connect(an);
+    running = true; paused = false; $('go').disabled = $('v').disabled = $('try').disabled = $('reset').disabled = true; $('pause').disabled = false; var ended = false; stream.getVideoTracks()[0].onended = function () { ended = true; };
+    var wl; try { wl = await navigator.wakeLock.request('screen'); } catch (e) {}
+    var m = await have(), bad = 0;
+    for (var i = 0; i < L.length && !ended; i++) {
+      if (m[id(i)]) continue;
+      while (paused && !ended) await sleep(200); if (ended) break;
+      $('now').textContent = L[i]; var x = await rec(L[i]);
+      if (!x.ok || x.peak < .01) { if (ended) break; if (++bad > 2) { $('w2').textContent = x.peak < .01 ? 'Ne čujem zvuk. Proveri da je izabran Ceo ekran sa zvukom sistema i da računar nije utišan, pa pritisni Nastavi.' : 'Glas ne odgovara. Proveri internet, pa pritisni Nastavi.'; paused = true; $('pause').textContent = 'Nastavi'; bad = 0; } i--; await sleep(800); continue; }
+      bad = 0; $('w2').textContent = ''; await db('readwrite', function (s) { return s.put(x.b, id(i)); }); await prog();
+    }
+    stream.getTracks().forEach(function (t) { t.stop(); }); ac.close(); if (wl) wl.release(); running = false; $('now').textContent = ''; $('lv').style.width = 0;
+    $('go').disabled = $('v').disabled = $('try').disabled = $('reset').disabled = false; $('go').textContent = 'Nastavi snimanje'; $('pause').disabled = true; $('pause').textContent = 'Pauza';
+    if (await prog() < L.length) $('w2').textContent = 'Snimanje je prekinuto. Snimljeno je sačuvano, pa možeš da nastaviš.'; else $('now').textContent = 'Sve je snimljeno. Sačuvaj fajl.';
+  };
+  $('pause').onclick = function () { paused = !paused; this.textContent = paused ? 'Nastavi' : 'Pauza'; if (!paused) $('w2').textContent = ''; };
+  $('try').onclick = function () { speechSynthesis.cancel(); speak('Здраво! Ја читам питања у вашој игри. Да ли ти се свиђа мој глас?'); };
+  $('v').onchange = prog;
+  $('reset').onclick = async function () { if (this.dataset.s) { await db('readwrite', function (s) { return s.clear(); }); delete this.dataset.s; this.textContent = 'Obriši i kreni ispočetka'; prog(); } else { this.dataset.s = 1; this.textContent = 'Sigurno? Pritisni još jednom'; } };
+  $('save').onclick = async function () {      // zaglavlje: dužina JSON-a, JSON, pa snimci redom; delovi do 20 MB
+    var part = [], size = 0, n = 1, out = [];
+    for (var i = 0; i < L.length; i++) { var b = await db('readonly', function (s) { return s.get(id(i)); }); if (!b) continue; if (size + b.size > 2e7) { out.push(part); part = []; size = 0; } part.push([L[i], b]); size += b.size; }
+    out.push(part);
+    for (var p of out) { var j = new TextEncoder().encode(JSON.stringify(p.map(function (x) { return [x[0], x[1].size]; }))), h = new Uint32Array([j.length]), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h, j].concat(p.map(function (x) { return x[1]; })))); a.download = 'glas-snimak' + (out.length > 1 ? '-' + n++ : '') + '.bin'; a.click(); await sleep(900); }
+  };
+  $('cnt').textContent = L.length + ' tekstova'; speechSynthesis.onvoiceschanged = load; load(); setTimeout(load, 1500);
+})();
+</script></body></html>

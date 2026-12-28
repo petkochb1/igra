@@ -461,5 +461,6 @@ async function start(team) {
   }
   GRAD.on = true; GRAD.camera = camera; board(); newsFlag(); hud(); camera(true); turn(); setTimeout(function () { camera(true); }, 60);
 }
+TEKST.P = P; TEKST.NEWS = NEWS; TEKST.CARDS = CARDS; TEKST.MIS = MIS; TEKST.MOC = MOC;
 window.GRAD = { on: false, start: start, camera: camera };
 })();

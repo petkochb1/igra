@@ -245,3 +245,7 @@ canvas.g{display:block;border-radius:1.2rem;touch-action:none;max-width:100%}
 .mface svg{width:8rem;height:9.4rem;margin-top:.8rem}
 @media (orientation:portrait) and (max-width:900px){.covers{grid-template-columns:1fr;grid-gap:.8rem;margin:.7rem auto}.cover{padding-bottom:.6rem}.cover .ph{height:8rem;margin-bottom:.4rem}.crew span{font-size:1rem;margin:.1rem .4rem}.dest .b>.ph{height:7rem}.spc{line-height:7rem}.dest.n6{grid-template-columns:1fr 1fr}.dest.n6 .b>.ph{height:5rem}.n6 .spc{line-height:5rem}.news{font-size:16px;white-space:normal;width:420px;text-align:center}}
 .tile:not(.sp) .nm{font-size:15px;letter-spacing:-.45px;white-space:nowrap;padding-left:3px}
+
+/* ---------- čitanje naglas ---------- */
+.scr .rep{position:absolute;right:1rem;top:3.6rem;padding:.35rem .7rem;font-size:1.5rem;line-height:1.2}
+@media (orientation:portrait) and (max-width:900px){.scr .rep{top:auto;bottom:.8rem;right:.8rem}}
