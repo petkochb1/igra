@@ -215,7 +215,7 @@ function buildBoard() {
     var a = PTS[k], b = PTS[PORTALS[k]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     return '<path d="M' + a + 'Q' + mx + ' ' + (my - 40) + ' ' + b + '" stroke="#c9b8ff" stroke-width="9" stroke-dasharray="2 20" stroke-linecap="round" fill="none"/>';
   }).join('');
-  $('#art').innerHTML = '<svg viewBox="0 0 1600 700" text-anchor="middle" font-family="Lilita One,Nunito,sans-serif">' +
+  $('#art').innerHTML = '<svg viewBox="0 0 1600 700" text-anchor="middle" font-family="Titan One,Nunito,sans-serif">' +
     '<rect x="-1500" y="-900" width="2100" height="2500" fill="#1f7a52"/><rect x="1100" y="-900" width="2100" height="2500" fill="#33256e"/>' +
     '<path d="M512-900V0q-34 90 4 180t-6 180 8 180-6 160V1600h670V700q-26-90 4-180t-6-180 6-180-4-160V-900z" fill="#1682ad"/>' +
     '<path d="M512-900V0q-34 90 4 180t-6 180 8 180-6 160V1600" fill="none" stroke="#f3d98b" stroke-width="22"/>' +
@@ -501,7 +501,7 @@ var GAMES = {
         if (flash > 0) { c.fillStyle = fcol; c.fillRect(0, H - 8, W, 8); }
         bx += (lane - bx) * Math.min(1, dt * 18);
         var by = H - R * 1.5, sp = H / [0, 3.6, 3, 2.5][L];
-        c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = Math.round(R * .95) + 'px "Lilita One",Nunito,sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = Math.round(R * .95) + 'px "Titan One",Nunito,sans-serif';
         items = items.filter(function (o) {
           o.y += sp * dt;
           if (o.y > by - R * .4 && o.y < by + R * .8 && o.l === lane) {
