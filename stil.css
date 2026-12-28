@@ -229,3 +229,18 @@ canvas.g{display:block;border-radius:1.2rem;touch-action:none;max-width:100%}
 .tile .im.pht{left:0;right:0;width:100%;height:71px;background-size:cover;background-position:center}
 .deed .bd .ph{width:13rem;height:10.5rem;flex:none;margin-right:1.3rem;border-radius:.8rem}.props .b>.ph{height:5.6rem;margin-bottom:.4rem}
 @media (orientation:portrait) and (max-width:900px){.tri{grid-template-columns:1fr}.tri .ph{height:7rem}.deed .wide,.wide{height:12rem}.hidep{height:16rem}.four{grid-template-columns:1fr 1fr}.six{grid-template-columns:repeat(2,1fr)}.three .b{font-size:1.15rem}.rulec{font-size:3.6rem;padding:.7rem 1rem}.rulec.sm{font-size:1.7rem}.sig{font-size:6rem}.deed .bd .ph{width:8rem;height:7.5rem;margin-right:.8rem}.dk{margin:0 auto}.svet .round{margin:0 0 0 auto;padding-right:.8rem}}
+
+/* ---------- početni ekran, kockice, vesti ---------- */
+.covers{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:1.6rem;width:100%;max-width:70rem;margin:1.4rem auto .6rem}
+.cover{display:flex;flex-direction:column;padding:0 0 1rem;overflow:hidden;color:var(--ink)}
+.cover .ph{height:16rem;margin-bottom:.7rem;overflow:hidden}.cover .ph svg{width:100%;height:100%;display:block}
+.cover span.d{font-size:1.75rem;font-weight:400}.cover small{font-size:1.1rem;padding:0 .6rem}
+.lights{position:relative}.lights .ph{filter:brightness(.55) saturate(1.3)}.lights:after{content:"";position:absolute;left:0;top:0;right:0;bottom:.7rem;background:radial-gradient(circle at 62% 45%,rgba(255,201,40,.65),rgba(255,201,40,0) 45%)}
+.crew span{display:flex;align-items:center;font-size:1.2rem;margin:.3rem .8rem}.crew svg{width:2.6rem;height:3rem;margin-right:.4rem}
+#dice.two{display:flex;margin-left:-10rem}#dice.two .die{margin:0 .5rem}
+.dest{max-width:46rem}.dest.n2{grid-template-columns:1fr 1fr}.dest.n6{grid-template-columns:repeat(3,1fr);max-width:60rem}.dest .b>.ph{height:11rem}.dest.n6 .b>.ph{height:7rem}.dest .b>b{font-size:1.35rem;display:block}.dest small{font-size:1.1rem}
+.spc{font-size:4.5rem;line-height:11rem}.n6 .spc{font-size:3.2rem;line-height:7rem}
+.news{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fffaf0;color:#1b1740;border-radius:10px;padding:6px 18px;font-size:20px;font-weight:700;white-space:nowrap;z-index:6}.news b{color:#b92f2f;margin-right:6px}
+#bar .who small{display:block;font:900 1rem Nunito,sans-serif;color:#ffd766;margin-top:.15rem}
+.mface svg{width:8rem;height:9.4rem;margin-top:.8rem}
+@media (orientation:portrait) and (max-width:900px){.covers{grid-template-columns:1fr;grid-gap:.8rem;margin:.7rem auto}.cover{padding-bottom:.6rem}.cover .ph{height:8rem;margin-bottom:.4rem}.crew span{font-size:1rem;margin:.1rem .4rem}.dest .b>.ph{height:7rem}.spc{line-height:7rem}.dest.n6{grid-template-columns:1fr 1fr}.dest.n6 .b>.ph{height:5rem}.n6 .spc{line-height:5rem}.news{font-size:16px;white-space:normal;width:420px;text-align:center}}

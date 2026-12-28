@@ -67,7 +67,7 @@ function art(a, lvl, color) {
 
 /* ---------- stanje i pravila ---------- */
 var G, els = [];
-function cost(i) { return Math.max(1, Math.ceil(P[i].p / 2) - (pal(i) >= 0 ? 1 : 0)); }
+function cost(i) { return Math.max(1, Math.ceil(P[i].p / 2) - (pal(i) >= 0 ? 1 : 0) - (news().b || 0)); }
 function lvl(i) { return G.own[i] ? G.own[i].l : 0; }
 function owner(i) { return G.own[i] ? G.own[i].o : -1; }
 function pal(i) { var o = G.own[i]; return o && o.o2 !== undefined ? o.o2 : -1; }     // ortak
@@ -75,7 +75,21 @@ function has(k, i) { return owner(i) === k || pal(i) === k; }
 function mine(k) { return Object.keys(G.own).map(Number).filter(function (i) { return has(k, i); }); }
 function shut(i) { return G.broken === i; }
 function full(i) { var s = P[i].s, o = owner(i); return o >= 0 && [o, pal(i)].some(function (k) { return k >= 0 && Object.keys(P).every(function (j) { return P[j].s !== s || has(k, +j); }); }); }
-function rent(i, l) { return SETS[P[i].s].r * (l || lvl(i)) * (!l && full(i) ? 2 : 1) + (!l && pal(i) >= 0 ? 1 : 0); }
+function rent(i, l) { return (SETS[P[i].s].r * (l || lvl(i)) * (!l && full(i) ? 2 : 1) + (!l && pal(i) >= 0 ? 1 : 0)) * (l ? 1 : newsMul(i)); }
+/* Gradske vesti: menjaju pravila na jedan krug */
+var NEWS = [
+  { t: 'Noć muzeja', d: 'Tesla, Planetarijum i Narodni muzej naplaćuju duplo.', on: [13, 14, 18], m: 2 },
+  { t: 'Veče u centru', d: 'Skadarlija, Knez Mihailova i pozorište naplaćuju duplo.', on: [6, 7, 16], m: 2 },
+  { t: 'Prvi topao dan', d: 'Banjička šuma, Košutnjak, Ada i Zemun naplaćuju duplo.', on: [1, 3, 4, 9], m: 2 },
+  { t: 'Dan otvorenih vrata', d: 'Kalemegdan, Avala i Most na Adi danas ne naplaćuju.', on: [21, 22, 23], m: 0 },
+  { t: 'Školski izlet', d: 'Zoo-vrt, Avala i Kalemegdan naplaćuju duplo.', on: [11, 22, 23], m: 2 },
+  { t: 'Majstori na popustu', d: 'Gradnja ovog kruga košta 2 novčića manje.', b: 2 },
+  { t: 'Traže se radnici', d: 'Posao ovog kruga plaća duplo.', j: 2 },
+  { t: 'Beogradski maraton', d: 'Ceo grad trči! Svako odmah dobija 2 novčića.', all: 2 },
+  { t: 'Tramvaji voze brže', d: 'Ko prođe Slaviju, dobija duplo.', s: 2 }
+];
+function news() { return G.news === undefined || G.news < 0 ? {} : NEWS[G.news]; }
+function newsMul(i) { var n = news(); return n.on && n.on.indexOf(i) >= 0 ? n.m : 1; }
 function worth(k) { return mine(k).reduce(function (a, i) { var v = P[i].p + Math.ceil(P[i].p / 2) * (lvl(i) - 1); return a + (pal(i) >= 0 ? Math.ceil(v / 2) : v); }, G.p[k].money); }
 function col(k) { return E.CH[G.p[k].ch].c; }
 function xy(i) { var c = i <= 8 ? i : i <= 12 ? 8 : i <= 20 ? 20 - i : 0, r = i <= 8 ? 4 : i <= 12 ? 12 - i : i <= 20 ? 0 : i - 20; return [c * 177.8, r * 140]; }
@@ -87,7 +101,7 @@ function board() {
   var h = '<div class="pan"><svg width="1244" height="420"><path d="M0 112q160-70 330-22t330-14 330 4 254-22v362H0z" fill="#8cc97e"/><path d="M0 168q300-40 640-4t604-10v266H0z" fill="#74b86d"/><path d="M0 282q180-22 400-6t420-4 424-6v72q-220 12-420 2t-430 8-394 0z" fill="#2f9bc8"/><path d="M60 306h60M300 318h80M560 304h50M820 322h70M1080 300h60" stroke="#8ed4ee" stroke-width="4" stroke-linecap="round"/><path d="M0 338q200 14 420 0t420 4 404-6v84H0z" fill="#93cf86"/><path d="M0 172h1244" stroke="#d9d2c0" stroke-width="12"/><path d="M0 172h1244" stroke="#8a8494" stroke-width="2"/></svg>' +
     '<div class="amb tram" style="top:146px"><svg width="96" height="32"><rect y="3" width="46" height="23" rx="5" fill="#d8262f"/><rect x="50" y="3" width="46" height="23" rx="5" fill="#d8262f"/><path d="M5 8h10v9H5zM18 8h10v9H18zM31 8h10v9H31zM55 8h10v9H55zM68 8h10v9H68zM81 8h10v9H81z" fill="#fff3d1"/><path d="M8 28h8M32 28h8M58 28h8M82 28h8" stroke="#1b1740" stroke-width="5"/></svg></div>' +
     '<div class="amb boat" style="top:284px"><svg width="110" height="46"><path d="M0 24h110l-14 20H14z" fill="#fff"/><path d="M18 24V10h62v14z" fill="#ffc928"/><path d="M26 14h9v6h-9zM41 14h9v6h-9zM56 14h9v6h-9z" fill="#2463b8"/></svg></div>' +
-    Object.keys(P).map(function (i) { return '<div class="lot" data-i="' + i + '" style="left:' + (P[i].x - 60) + 'px;top:' + (P[i].y - 120) + 'px;z-index:' + (P[i].y > 300 ? 3 : 1) + '"></div>'; }).join('') + '<div class="lot" data-i="s" style="left:415px;top:296px;width:135px;height:135px;z-index:4"></div><div class="dusk"></div></div>';
+    Object.keys(P).map(function (i) { return '<div class="lot" data-i="' + i + '" style="left:' + (P[i].x - 60) + 'px;top:' + (P[i].y - 120) + 'px;z-index:' + (P[i].y > 300 ? 3 : 1) + '"></div>'; }).join('') + '<div class="lot" data-i="s" style="left:415px;top:296px;width:135px;height:135px;z-index:4"></div><div class="dusk"></div><div class="news"></div></div>';
   for (var i = 0; i < N; i++) { var q = xy(i); h += '<div class="tile' + (SPEC[i] ? ' sp' : '') + '" data-t="' + i + '" style="left:' + q[0] + 'px;top:' + q[1] + 'px"></div>'; }
   $('#art').innerHTML = h;
   for (i = 0; i < N; i++) tile(i);
@@ -208,8 +222,9 @@ async function property(k, i) {
     }
   } else if (G.broken === i) { return repair(k);
   } else {
-    r = rent(i);
-    var z = await deed(T.n, col(o), info(i) + '<p class="lead">Vlasnik: ' + who(i) + '. Ulaznica je ' + COIN + r + '.</p>', ['Plati ' + r, r >= 3 ? 'Udahni, pa plati ' + (r - 1) : '', r >= 3 ? 'Izazov za pola cene' : '']); E.hide();
+    r = rent(i); if (!r) { E.toast('Danas je ulaz besplatan!'); return sleep(1300); }
+    var z = await deed(T.n, col(o), info(i) + '<p class="lead">Vlasnik: ' + who(i) + '. Ulaznica je ' + COIN + r + '.</p>', ['Plati ' + r, r >= 3 ? 'Udahni, pa plati ' + (r - 1) : '', r >= 3 ? 'Izazov za pola cene' : '', p.ch === 1 && p.moc ? 'Moć pande: ulaz je besplatan' : '']); E.hide();
+    if (z === 3) { p.moc = 0; sfx.ok(); E.toast('Panda prolazi besplatno!'); return sleep(1300); }
     if (z === 1) { await breathe(k); r--; }
     if (z === 2) r = await job(p, anyJob(), 'uspeh je pola cene, a promašaj košta 1 novčić više.') ? Math.ceil(r / 2) : r + 1;
     var t2 = pal(i), paid = await pay(k, o, t2 >= 0 ? Math.ceil(r / 2) : r); if (t2 >= 0) paid += await pay(k, t2, Math.floor(r / 2)); sfx.hop(3);
@@ -219,11 +234,11 @@ async function property(k, i) {
 async function trust(k) {     // igra poverenja: poslato se utrostruči, a drugi odlučuje koliko vraća
   var o = others(k), m = Math.min(3, G.p[k].money); if (!o.length || !m) return;
   sfx.zip();
-  var r = await deed('Šestica! Prilika za poverenje', '#5b3ea6', '<div class="big-ic">🤝</div><p class="lead">Pošalji nekome novčiće. Usput se <b>utrostruče</b>, a on sam odlučuje koliko ti vraća.</p>', [m > 2 ? 'Šaljem 3' : '', m > 1 ? 'Šaljem 2' : '', 'Šaljem 1', 'Ne ovog puta']); E.hide();
+  var r = await deed('Dupla! Prilika za poverenje', '#5b3ea6', '<div class="big-ic">🤝</div><p class="lead">Pošalji nekome novčiće. Usput se <b>utrostruče</b>, a on sam odlučuje koliko ti vraća.</p>', [m > 2 ? 'Šaljem 3' : '', m > 1 ? 'Šaljem 2' : '', 'Šaljem 1', 'Ne ovog puta']); E.hide();
   if (r === 3) return; var n = 3 - r, q = o.length > 1 ? await person('Kome veruješ?', 'Dobiće ' + COIN + n * 3 + '.', o) : o[0];
   await pay(k, -1, n); await pay(-1, q, n * 3);
   var back = [Math.ceil(n * 1.5), n * 2, n, 0], z = await deed('Odlučuje ' + esc(G.p[q].name), col(q), '<p class="lead">' + esc(G.p[k].name) + ' ti šalje ' + COIN + n + ', a stiglo je ' + COIN + n * 3 + '.<br>Koliko vraćaš? Možda ćeš i ti uskoro tražiti poverenje.</p>', ['Pola: ' + back[0], 'Više: ' + back[1], 'Koliko je i dato: ' + n, 'Ništa']); E.hide();
-  await pay(q, k, back[z]); if (z < 2) team('Poverenje se isplatilo oboma!'); else E.toast(z === 2 ? 'Vraćeno je koliko je i dato.' : 'Ništa nije vraćeno. To se pamti.'); await sleep(1500);
+  await pay(q, k, back[z]); if (z < 2) { G.p[q].pov = 1; G.p[k].pov = 1; } if (z < 2) team('Poverenje se isplatilo oboma!'); else E.toast(z === 2 ? 'Vraćeno je koliko je i dato.' : 'Ništa nije vraćeno. To se pamti.'); await sleep(1500);
 }
 /* ---------- zajedničke stvari ---------- */
 async function repair(k) {
@@ -295,7 +310,7 @@ async function land(k) {
     var ok = await SVET.run(o[r], { p: G.p, k: k, h: false });
     await E.ask('<div class="scr"><h1 class="pop">' + (ok ? 'Kakav tim!' : 'Nije uspelo.') + '</h1><p class="lead">' + (ok ? 'Svi zarađuju.' : 'Šta biste sledeći put uradili drugačije?') + '</p>', ['Dalje'], ok ? '#1f7a52' : '#7a4247'); E.hide();
     if (!ok) return pay(-1, k, 1);
-    team(); for (var j = 0; j < G.p.length; j++) await pay(-1, j, j === k ? JOB : 3); return;
+    team(); for (var j = 0; j < G.p.length; j++) await pay(-1, j, (j === k ? JOB : 3) * (news().j || 1)); p.vodio = (p.vodio || 0) + 1; return;
   }
   if (i === 8) { if (!G.pot) { E.toast('Gradska kasa je prazna.'); return sleep(1300); } E.toast('Sve iz kase je tvoje!'); sfx.win(); return pay(-2, k, G.pot); }
   if (i === 12) {
@@ -313,7 +328,7 @@ async function walk(k, n) {
   var p = G.p[k], d = n < 0 ? -1 : 1, e = els[k];
   for (var i = 0; i < Math.abs(n); i++) {
     p.pos = (p.pos + d + N) % N; e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); place(); camera(); sfx.hop(i); await sleep(300);
-    if (d > 0 && p.pos === 0) await pay(-1, k, PASS);
+    if (d > 0 && p.pos === 0) { p.moc = 1; await pay(-1, k, PASS * (news().s || 1)); E.toast('Slavija! Moć lika je ponovo puna.'); }
   }
   e.classList.remove('hop');
 }
@@ -330,23 +345,78 @@ async function trade(k) {
 }
 
 /* ---------- tok partije ---------- */
+/* ---------- zadaci ---------- */
+var colors = function (k) { var s = {}; mine(k).forEach(function (i) { s[P[i].s] = 1; }); return Object.keys(s).length; };
+var MIS = [
+  ['Kupi mesto pored vode', function (k) { return [4, 9, 21, 23].some(function (i) { return has(k, i); }); }], ['Podigni mesto na najviši nivo', function (k) { return mine(k).some(function (i) { return lvl(i) === MAXL; }); }],
+  ['Budi ortak sa nekim', function (k) { return mine(k).some(function (i) { return pal(i) >= 0; }); }], ['Imaj tri mesta', function (k) { return mine(k).length > 2; }], ['Imaj pet mesta', function (k) { return mine(k).length > 4; }],
+  ['Skupi 25 novčića', function (k) { return G.p[k].money > 24; }], ['Daj ukupno 4 za stadion', function (k) { return G.p[k].gave > 3; }], ['Imaj mesta u tri boje', function (k) { return colors(k) > 2; }],
+  ['Uspešno vodi jedan posao', function (k) { return G.p[k].vodio > 0; }], ['Učestvuj u poverenju koje se isplatilo', function (k) { return G.p[k].pov; }], ['Kupi mesto gde se uči', function (k) { return [13, 14, 18].some(function (i) { return has(k, i); }); }],
+  ['Kupi mesto sa pogledom', function (k) { return [22, 23, 9].some(function (i) { return has(k, i); }); }], ['Imaj dva mesta iste boje', function (k) { return mine(k).length > colors(k); }]
+];
+function newMission(k) { var used = G.p.map(function (p) { return p.mis; }), l = MIS.map(function (_, i) { return i; }).filter(function (i) { return used.indexOf(i) < 0 && !MIS[i][1](k); }); G.p[k].mis = l.length ? pick(l) : -1; }
+async function missions() {
+  for (var k = 0; k < G.p.length; k++) { var p = G.p[k];
+    if (p.mis >= 0 && MIS[p.mis][1](k)) {
+      sfx.win(); E.burst('conf', 80); var t = MIS[p.mis][0]; newMission(k); p.misOk = (p.misOk || 0) + 1;
+      await deed('Zadatak ispunjen!', col(k), '<div class="mface">' + E.face(p.ch) + '</div><p class="lead"><b>' + esc(p.name) + '</b>: ' + t + '. Nagrada: ' + COIN + '6.' + (p.mis >= 0 ? '<br>Novi zadatak: <b>' + MIS[p.mis][0] + '</b>' : '') + '</p>', ['Bravo!']); E.hide(); await pay(-1, k, 6);
+    } }
+}
+/* ---------- moći likova ---------- */
+var MOC = [['Lukavstvo lisice', 'Umesto bacanja sam ili sama biraš broj od 1 do 6.'], ['Mir pande', 'Kad treba da platiš ulaznicu, prolaziš besplatno. Koristi se na samom mestu.'], ['Žablji skok', 'Broj koji izabereš se udvostručuje.'], ['Mudrost sove', 'Podigni jedno svoje mesto besplatno.'], ['Lavlje srce', 'Častiš ceo grad: svako dobija 2 novčića, a ti 4.'], ['Zečja brzina', 'Posle ovog poteza igraš još jedan.']];
+async function power(k) {     // vraća 'L', 'Z', 'R' ili null
+  var p = G.p[k], m = MOC[p.ch], r = await deed(m[0], col(k), '<div class="mface">' + E.face(p.ch) + '</div><p class="lead">' + m[1] + '<br>Moć se ponovo puni kad prođeš Slaviju.</p>', [p.ch === 1 ? '' : 'Koristim', p.ch === 1 ? 'Važi' : 'Čuvam za kasnije']); E.hide();
+  if (r) return null;
+  if (p.ch === 3) { var l = mine(k).filter(function (i) { return lvl(i) < MAXL && G.broken !== i; }); if (!l.length) { E.toast('Još nemaš mesto koje može da raste.'); await sleep(1300); return null; } var i = await choose('Šta raste besplatno?', l, 'Nazad'); if (i < 0) return null; p.moc = 0; await build(k, i, true); return null; }
+  p.moc = 0; sfx.zip();
+  if (p.ch === 4) { for (var j = 0; j < G.p.length; j++) await pay(-1, j, j === k ? 4 : 2); team('Lav časti ceo grad!'); await sleep(900); return null; }
+  return { 0: 'L', 2: 'Z', 5: 'R' }[p.ch];
+}
+/* ---------- dve kockice, jedan izbor ---------- */
+async function rollTwo() {
+  var a = rnd(1, 6), b = rnd(1, 6), e = document.createElement('div'); e.id = 'dice'; e.className = 'roll two'; document.body.appendChild(e);
+  e.innerHTML = E.dieHtml(1) + E.dieHtml(6);
+  for (var i = 0; i < 9; i++) { $$('i', e).forEach(function (x) { x.className = Math.random() < .5 ? 'o' : ''; }); sfx.dice(); await sleep(85); }
+  e.className = 'two pop'; e.innerHTML = E.dieHtml(a) + E.dieHtml(b); E.tone(700, .2); await sleep(850); e.remove(); return [a, b];
+}
+function forecast(k, i) {     // šta te čeka na polju
+  if (SPEC[i]) return SPEC[i].t || (SPEC[i].n === 'Posao' ? 'Timska igra' : 'Ko zna šta…');
+  if (G.broken === i) return 'Kvar, može da se popravi'; var o = owner(i);
+  return o < 0 ? 'Slobodno, cena ' + P[i].p : has(k, i) ? 'Tvoje, zarađuješ ' + rent(i) : 'Ulaznica ' + rent(i) + ', ' + who(i);
+}
+async function destination(k, list, mul) {
+  E.show('<div class="scr"><h2>' + esc(G.p[k].name) + ', kuda ideš?</h2><div class="props dest n' + list.length + '">' + list.map(function (n) {
+    var i = (G.p[k].pos + n * mul) % N, s = SPEC[i];
+    return '<button class="b" style="border-color:' + (s ? s.c : SETS[P[i].s].c) + '">' + (s ? '<div class="ph spc" style="background:' + s.c + '">' + s.e + '</div>' : '<div class="ph" style="background-image:url(foto-' + P[i].a + '.jpg)"></div>') + '<b>' + n * mul + ': ' + (s ? s.n.replace('-', '') : P[i].n) + '</b><small>' + forecast(k, i) + '</small></button>'; }).join('') + '</div></div>', VEIL);
+  var r = await E.clicked($$('#ov .b')); E.hide(); return list[r] * mul;
+}
+function newsFlag() { var e = $('.news'), n = news(); e.style.display = n.t ? '' : 'none'; if (n.t) e.innerHTML = '<b>' + n.t + '</b> ' + n.d; }
+async function newRound() {
+  var old = G.news; do { G.news = rnd(0, NEWS.length - 1); } while (G.news === old); var n = news(); refresh(); newsFlag();
+  await deed('Gradske vesti', '#17324f', '<div class="big-ic">📰</div><h2>' + n.t + '</h2><p class="lead">' + n.d + '</p>', ['Čuli smo']); E.hide();
+  if (n.all) for (var j = 0; j < G.p.length; j++) await pay(-1, j, n.all);
+}
 async function turn() {
-  var k = G.turn, p = G.p[k], traded = false, built = false, gave = false; E.store('grad', G); E.hide(); hud(); place(); camera(); if (p.duty) await duty(k);
+  var k = G.turn, p = G.p[k], traded = false, built = false, gave = false; E.store('grad', G); E.hide(); hud(); place(); camera(); if (p.duty) await duty(k); await missions(); var mode = null;
   for (;;) {
     hud(); place(); camera();
     var b = !built && buildable(k), t = !traded && Object.keys(G.own).some(function (i) { return !has(k, +i) && pal(i) < 0; }) && (mine(k).length || p.money > 8), g = !gave && G.stad < G.goal && p.money > 0;
-    $('#bar').innerHTML = '<span class="who d">Na potezu: ' + esc(p.name) + '</span><button class="b main" data-k="r">Baci kockicu</button>' + (b && b.length ? '<button class="b" data-k="b">Gradi</button>' : '') + (t ? '<button class="b" data-k="t">Menjaj se</button>' : '') + (g ? '<button class="b" data-k="s">Stadion</button>' : '') + '<button class="b small" data-k="m">Meni</button>';
+    $('#bar').innerHTML = '<span class="who d">Na potezu: ' + esc(p.name) + (p.mis >= 0 ? '<small>Zadatak: ' + MIS[p.mis][0] + '</small>' : '') + '</span><button class="b main" data-k="r">Baci kockice</button>' + (b && b.length ? '<button class="b" data-k="b">Gradi</button>' : '') + (t ? '<button class="b" data-k="t">Menjaj se</button>' : '') + (g ? '<button class="b" data-k="s">Stadion</button>' : '') + (p.moc ? '<button class="b" data-k="p">Moć</button>' : '') + '<button class="b small" data-k="m">Meni</button>';
     var bs = $$('#bar .b'); E.lock(); E.focus(bs[0]);
     var a = bs[await E.clicked(bs)].getAttribute('data-k');
     if (a === 'r') break;
     if (a === 'm') await menu();
     if (a === 'b') { var i = await choose('Šta podižeš? Jednom po potezu.', b, 'Nazad'); if (i >= 0) { await build(k, i); built = true; } }
+    if (a === 'p') { var q = await power(k); if (q === 'L') { mode = 'L'; break; } if (q) mode = q; }
     if (a === 's') gave = await give(k);
     if (a === 't') { traded = true; await trade(k); }
   }
   $('#bar').innerHTML = '<span class="who d" style="margin:0">' + esc(p.name) + ' baca…</span>';
-  var n = await E.rollDice(); if (n === 6) await trust(k);
-  await walk(k, n); await sleep(200); await land(k); E.hide();
+  var n, mul = mode === 'Z' ? 2 : 1;
+  if (mode === 'L') n = await destination(k, [1, 2, 3, 4, 5, 6], 1);
+  else { var two = await rollTwo(); if (two[0] === two[1]) { await trust(k); n = two[0] * mul; } else n = await destination(k, two, mul); }
+  await walk(k, n); await sleep(200); await land(k); E.hide(); await missions();
+  if (mode === 'R') { E.toast('Zec igra još jednom!'); await sleep(900); return turn(); }
   if (++G.turn >= G.p.length) {
     G.turn = 0; if (++G.round > G.rounds) return finish();
     hud();
@@ -355,11 +425,12 @@ async function turn() {
       var w = G.p.map(function (_, i) { return i; }).sort(function (a, b) { return worth(a) - worth(b); })[0];
       E.toast('Pomoć grada za poslednjeg: ' + G.p[w].name, 2600); await pay(-1, w, 3);
     }
+    await newRound();
   }
   await sleep(250); turn();
 }
 async function rules() {
-  await E.ask('<div class="scr"><h2>Kako se igra</h2><p class="lead" style="text-align:left;max-width:50rem;font-size:1.2rem">Kupuj mesta po Beogradu, gradi ih i naplaćuj ulaznice.<br><br><b>Kupovina:</b> staneš na slobodno mesto i odlučiš da li ga kupuješ.<br><b>Ulaznica:</b> ko stane na tuđe mesto, plaća vlasniku. Što viši nivo, to skuplja ulaznica.<br><b>Komplet:</b> tri mesta iste boje donose duplu ulaznicu. Zato se isplati menjati.<br><b>U pola:</b> dvoje kupuju zajedno, dele ulaznice i zarađuju više.<br><b>Šestica:</b> pošalji nekome novčiće. Utrostruče se, a on odlučuje koliko vraća.<br><b>Stadion:</b> gradite ga svi. Ako ga završite, svako dobija 8.<br><br>Niko ne ispada. Najbogatiji vodi Beograd, a cela porodica obara svoj rekord timskih poteza.</p>', ['Jasno'], '#17324f');
+  await E.ask('<div class="scr"><h2>Kako se igra</h2><p class="lead" style="text-align:left;max-width:56rem;font-size:1.08rem">Kupuj mesta po Beogradu, gradi ih i naplaćuj ulaznice.<br><br><b>Kupovina:</b> staneš na slobodno mesto i odlučiš da li ga kupuješ.<br><b>Ulaznica:</b> ko stane na tuđe mesto, plaća vlasniku. Što viši nivo, to skuplja ulaznica.<br><b>Komplet:</b> tri mesta iste boje donose duplu ulaznicu. Zato se isplati menjati.<br><b>U pola:</b> dvoje kupuju zajedno, dele ulaznice i zarađuju više.<br><b>Dve kockice:</b> bacaš dve i biraš jednu. Na duplu pošalji nekome novčiće. Utrostruče se, a on odlučuje koliko vraća.<br><b>Zadatak:</b> svako ima svoj. Kad ga ispuniš, dobijaš 6 i stiže novi.<br><b>Moć lika:</b> koristi je kad hoćeš. Puni se na Slaviji.<br><b>Vesti:</b> svaki krug menjaju pravila u gradu.<br><b>Stadion:</b> gradite ga svi. Ako ga završite, svako dobija 8.<br><br>Niko ne ispada. Najbogatiji vodi Beograd, a cela porodica obara svoj rekord timskih poteza.</p>', ['Jasno'], '#17324f');
 }
 async function menu() {
   for (;;) {
@@ -375,7 +446,7 @@ async function finish() {
   var s = G.p.map(function (p, k) { return { p: p, k: k, w: worth(k), m: mine(k).length }; }).sort(function (a, b) { return b.w - a.w; }), top = s[0].w, tie = s.length > 1 && s[1].w === top;
   var rec = E.load('rekord') || 0, isRec = G.coop > rec; if (isRec) E.store('rekord', G.coop);
   sfx.win(); E.burst('conf', 170);
-  await E.ask('<div class="scr"><h1>' + (tie ? 'Nerešeno!' : 'Beograd vodi ' + esc(s[0].p.name) + '!') + '</h1><div class="pod">' + s.map(function (q) { return '<div>' + E.face(q.p.ch) + '<div class="st" style="min-height:' + (7 + 6 * q.w / top) + 'rem"><b>' + esc(q.p.name) + '</b><span class="d">' + COIN + q.w + '</span>Mesta: ' + q.m + '<br>Novčići: ' + q.p.money + '</div></div>'; }).join('') + '</div><p class="lead" style="margin:0 auto 1rem">' + (G.stad >= G.goal ? 'Stadion je sagrađen! ' : 'Stadion nije završen, falilo je ' + (G.goal - G.stad) + '. ') + 'Timskih poteza: <b>' + G.coop + '</b>' + (isRec ? ', novi porodični rekord!' : ', rekord je ' + rec + '.') + '</p>', ['Početni ekran'], '#17324f');
+  await E.ask('<div class="scr"><h1>' + (tie ? 'Nerešeno!' : 'Beograd vodi ' + esc(s[0].p.name) + '!') + '</h1><div class="pod">' + s.map(function (q) { return '<div>' + E.face(q.p.ch) + '<div class="st" style="min-height:' + (7 + 6 * q.w / top) + 'rem"><b>' + esc(q.p.name) + '</b><span class="d">' + COIN + q.w + '</span>Mesta: ' + q.m + '<br>Zadaci: ' + (q.p.misOk || 0) + '<br>Novčići: ' + q.p.money + '</div></div>'; }).join('') + '</div><p class="lead" style="margin:0 auto 1rem">' + (G.stad >= G.goal ? 'Stadion je sagrađen! ' : 'Stadion nije završen, falilo je ' + (G.goal - G.stad) + '. ') + 'Timskih poteza: <b>' + G.coop + '</b>' + (isRec ? ', novi porodični rekord!' : ', rekord je ' + rec + '.') + '</p>', ['Početni ekran'], '#17324f');
   GRAD.on = false; E.home();
 }
 async function start(team) {
@@ -385,9 +456,10 @@ async function start(team) {
   else {
     for (;;) { r = await E.ask('<div class="scr"><h2>Naš Beograd</h2><p class="lead">Koliko dugo igrate?</p>', ['Srednje: 10 krugova', 'Kratko: 6 krugova', 'Dugo: 15 krugova', 'Kako se igra', 'Nazad'], '#17324f'); if (r !== 3) break; await rules(); }
     if (r === 4) return E.home();
-    G = { p: team.map(function (q) { return { name: q.name, ch: q.ch, lvl: q.lvl, pos: 0, money: START_MONEY, help: true, jobs: [0, 0], duty: 0, gave: 0 }; }), own: {}, turn: 0, round: 1, rounds: [10, 6, 15][r], pot: 3, broken: -1, coop: 0, stad: 0, goal: team.length * [4, 3, 5][r] };
+    G = { p: team.map(function (q) { return { name: q.name, ch: q.ch, lvl: q.lvl, pos: 0, money: START_MONEY, help: true, jobs: [0, 0], duty: 0, gave: 0, moc: 1, mis: -1 }; }), own: {}, turn: 0, round: 1, rounds: [10, 6, 15][r], pot: 3, news: -1, broken: -1, coop: 0, stad: 0, goal: team.length * [4, 3, 5][r] };
+    G.p.forEach(function (_, k) { newMission(k); });
   }
-  GRAD.on = true; GRAD.camera = camera; board(); hud(); camera(true); turn(); setTimeout(function () { camera(true); }, 60);
+  GRAD.on = true; GRAD.camera = camera; board(); newsFlag(); hud(); camera(true); turn(); setTimeout(function () { camera(true); }, 60);
 }
 window.GRAD = { on: false, start: start, camera: camera };
 })();
