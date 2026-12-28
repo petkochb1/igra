@@ -11,7 +11,7 @@ button:focus-visible,select:focus-visible{outline:4px solid #fff}
 .w{background:#7a2f25;padding:12px 16px;border-radius:10px;margin-top:12px}.w:empty{display:none}ol{margin:6px 0 0;padding-left:24px}
 </style></head><body><main>
 <h1>Snimanje glasa: Naš Beograd i Ekspedicija</h1>
-<p>Edge naglas čita sve što piše u ove dve igre, a stranica to snima. Što si već snimio, ostaje sačuvano. Ukupno: <b id="cnt">…</b></p>
+<p>Edge čita cele rečenice, bez dugmića, a stranica ih snima. Prvo ide Naš Beograd, pa Ekspedicija. Što si već snimio, ostaje sačuvano. Ukupno: <b id="cnt">…</b></p>
 <section><h2>1. Izaberi glas</h2><select id="v" aria-label="Glas"></select><button id="try">Poslušaj</button><div class="w" id="w1"></div></section>
 <section><h2>2. Snimaj</h2>
 <ol><li>Utišaj druge programe i obaveštenja, jer se snima sav zvuk računara.</li><li>Pritisni „Počni snimanje“.</li><li>U prozoru izaberi <b>Ceo ekran</b> (Entire screen) i uključi <b>Deli i zvuk sistema</b> (Also share system audio).</li><li>Ostavi ovu stranicu otvorenu i vidljivu dok ne završi. Slika ekrana se ne čuva.</li></ol>
@@ -34,7 +34,7 @@ button:focus-visible,select:focus-visible{outline:4px solid #fff}
   function speak(t) { return new Promise(function (r) { var u = new SpeechSynthesisUtterance(t), done = false, f = function (ok) { return function () { if (!done) { done = true; clearTimeout(k); r(ok); } }; }; u.voice = voices.find(function (v) { return v.name === $('v').value; }); u.lang = 'sr-RS'; u.rate = .95; u.onend = f(true); u.onerror = f(false); var k = setTimeout(function () { speechSynthesis.cancel(); f(false)(); }, 9000 + t.length * 150); speechSynthesis.speak(u); }); }
   async function have() { var k = await db('readonly', function (s) { return s.getAllKeys(); }), m = {}; k.forEach(function (x) { m[x] = 1; }); return m; }
   async function prog() {
-    var m = await have(), n = 0, left = 0; L.forEach(function (t, i) { if (m[id(i)]) n++; else left += 1.6 + t.length * .075; });
+    var m = await have(), n = 0, left = 0; L.forEach(function (t, i) { if (m[id(i)]) n++; else left += 2 + t.length * .08; });
     $('pb').style.width = n / L.length * 100 + '%'; $('st').textContent = 'Snimljeno ' + n + ' od ' + L.length + (n < L.length ? '. Ostalo oko ' + Math.max(1, Math.round(left / 60)) + ' min.' : '. Gotovo!'); $('save').disabled = !n; return n;
   }
   async function rec(t) {     // jedan tekst: snimi, izmeri jačinu, vrati snimak

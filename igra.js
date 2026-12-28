@@ -73,7 +73,6 @@ var sfx = {
   win: function () { [523, 523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { tone(f, .26, 'triangle', i * .14, .2); }); },
   zip: function () { for (var i = 0; i < 9; i++) tone(280 + i * 90, .08, 'sine', i * .045); }
 };
-function say() {}                     // čitanje sada radi glas.js za svaki ekran
 function hush() { GLAS.stop(); }
 
 /* ---------- veličina i navigacija daljincem ---------- */
@@ -141,7 +140,7 @@ async function ask(html, btns, color) {     // ekran sa dugmadima, vraća indeks
   return real[await clicked($$('.row .b', ov))];
 }
 var toastT;
-function toast(t, ms) { GLAS.toast(t); var e = $('#toast'); e.textContent = t; e.className = 'in-v'; clearTimeout(toastT); toastT = setTimeout(function () { e.className = ''; }, ms || 2200); }
+function toast(t, ms, say) { GLAS.toast(say || t); var e = $('#toast'); e.textContent = t; e.className = 'in-v'; clearTimeout(toastT); toastT = setTimeout(function () { e.className = ''; }, ms || 2200); }
 
 /* ---------- konfete i lava ---------- */
 var fx = $('#fx'), fc = fx.getContext('2d'), parts = [];
@@ -338,17 +337,17 @@ function numOpts(ok, spread) {
 function choose(type, p, o) {       // opts[0] je uvek tačan odgovor
   return new Promise(function (res) {
     var ok = String(o.opts[0]), opts = shuffle(o.opts.map(String));
+    if (o.say) GLAS.next(o.say.concat(o.read ? opts.filter(function (x) { return /[^\d\s.,]/.test(x); }) : []));
     show(frame(type, p, o.html + '<div class="opts">' + opts.map(function (x) { return '<button class="b" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
       (p.help ? '<div class="row"><button class="b small" id="help">Pomoć porodice: izbaci dva pogrešna</button></div>' : '')), TYPES[type].c);
     var bs = $$('.opts .b', ov), done = false;
-    if (o.say) say(p, o.say);
     var t = Timer(o.time, function () { end(null); });
     async function end(b) {
       if (done) return; done = true; t.stop(); hush();
       var good = !!b && b.getAttribute('data-v') === ok;
       bs.forEach(function (x) { if (x.getAttribute('data-v') === ok) x.classList.add('good'); else if (x === b) x.classList.add('bad'); else x.disabled = true; });
       if (good) sfx.ok(); else sfx.no();
-      await sleep(1300); res({ ok: good, late: !b, info: (good ? '' : 'Tačan odgovor: ' + ok + '. ') + (o.info || '') });
+      await sleep(1300); res({ ok: good, late: !b, info: (good ? '' : 'Tačan odgovor: ' + ok + '. ') + (o.info || ''), say: [good ? '' : 'Tačan odgovor: ' + ok + '.', o.info] });
     }
     bs.forEach(function (b) { b.onclick = function () { end(b); }; });
     var h = $('#help', ov);
@@ -368,7 +367,7 @@ var GAMES = {
     if (L === 1) {
       if (k === 1) { a = rnd(3, 12); b = rnd(2, 8); q = a + ' + ' + b; r = a + b; }
       else if (k === 2) { a = rnd(8, 20); b = rnd(2, 8); q = a + ' − ' + b; r = a - b; }
-      else { a = rnd(1, 6) * 10; b = rnd(1, 4) * 10; q = a + ' + ' + b; r = a + b; return choose('math', p, { html: '<div class="huge d">' + q + ' = ?</div>', opts: [r, r + 10, r - 10, r + 20], time: 30 }); }
+      else { a = rnd(1, 6) * 10; b = rnd(1, 4) * 10; q = a + ' + ' + b; r = a + b; return choose('math', p, { html: '<div class="huge d">' + q + ' = ?</div>', say: ['Izračunaj i izaberi tačan odgovor.'], opts: [r, r + 10, r - 10, r + 20], time: 30 }); }
     } else if (L === 2) {
       if (k === 1) { a = rnd(3, 9); b = rnd(3, 9); q = a + ' × ' + b; r = a * b; sp = 7; }
       else if (k === 2) { b = rnd(3, 9); r = rnd(3, 9); q = b * r + ' : ' + b; }
@@ -378,15 +377,15 @@ var GAMES = {
       else if (k === 2) { a = pick([15, 20, 25, 30, 40, 75]); b = rnd(3, 12) * 20; q = a + '% od ' + b; r = a * b / 100; sp = 12; }
       else { a = rnd(6, 12); b = rnd(7, 12); var c = rnd(13, 49); q = a + ' × ' + b + ' − ' + c; r = a * b - c; sp = 11; }
     }
-    return choose('math', p, { html: '<div class="huge d">' + q + ' = ?</div>', opts: numOpts(r, sp), time: L === 1 ? 30 : L === 2 ? 25 : 20 });
+    return choose('math', p, { html: '<div class="huge d">' + q + ' = ?</div>', say: ['Izračunaj i izaberi tačan odgovor.'], opts: numOpts(r, sp), time: L === 1 ? 30 : L === 2 ? 25 : 20 });
   },
   odd: function (p) {
     var x = draw('uljez' + p.lvl, SADRZAJ.uljez[p.lvl]).split('|');
-    return choose('odd', p, { html: '<div class="q d">Ko je uljez?</div>', opts: x.slice(0, 4), info: x[4], time: p.lvl === 3 ? 25 : 30 });
+    return choose('odd', p, { html: '<div class="q d">Ko je uljez?</div>', say: ['Ko je uljez?'], read: p.lvl < 3, opts: x.slice(0, 4), info: x[4], time: p.lvl === 3 ? 25 : 30 });
   },
   quiz: function (p) {
     var x = draw('kviz' + p.lvl, SADRZAJ.kviz[p.lvl]).split('|');
-    return choose('quiz', p, { html: '<div class="q d">' + esc(x[0]) + '</div>', say: x[0], opts: x.slice(1, 5), info: x[5], time: p.lvl === 1 ? 40 : p.lvl === 2 ? 30 : 20 });
+    return choose('quiz', p, { html: '<div class="q d">' + esc(x[0]) + '</div>', say: [x[0]], read: p.lvl < 3, opts: x.slice(1, 5), info: x[5], time: p.lvl === 1 ? 40 : p.lvl === 2 ? 30 : 20 });
   },
   train: function (p) {
     var L = p.lvl, s = [], ok, i, a = rnd(1, 9), k = rnd(1, 3), why, d;
@@ -401,16 +400,17 @@ var GAMES = {
       else { s = [rnd(1, 4)]; while (s.length < 5) s.push(s[s.length - 1] * 2 + 1); why = 'Udvostruči, pa dodaj 1.'; }
     }
     var h = L === 1 ? s.length - 1 : rnd(2, s.length - 1); ok = s[h];
-    return choose('train', p, { html: '<div class="train d"><span class="e">🚂</span>' + s.map(function (x, j) { return '<b class="' + (j === h ? 'h' : '') + '">' + (j === h ? '?' : x) + '</b>'; }).join('') + '</div>', opts: numOpts(ok, L === 1 ? 4 : 8), info: why, time: 35 });
+    return choose('train', p, { html: '<div class="train d"><span class="e">🚂</span>' + s.map(function (x, j) { return '<b class="' + (j === h ? 'h' : '') + '">' + (j === h ? '?' : x) + '</b>'; }).join('') + '</div>', say: ['Koji broj nedostaje?'], opts: numOpts(ok, L === 1 ? 4 : 8), info: why, time: 35 });
   },
   eye: async function (p) {
     var L = p.lvl, set = shuffle(['🐝', '🐟', '🐸', '🌟', '🍎', '🐙', '🚗']), n = L === 1 ? rnd(3, 6) : L === 2 ? rnd(6, 9) : rnd(9, 13), m = [0, 5, 9, 14][L], spots = [], items = [], i;
     for (i = 0; i < 40; i++) spots.push([8 + i % 8 * 12, 11 + Math.floor(i / 8) * 19.5]);
     spots = shuffle(spots);
     for (i = 0; i < n + m; i++) items.push(i < n ? set[0] : pick(set.slice(1, 4)));
-    show(frame('eye', p, '<div class="q d" data-say="Prebroj ' + OKO[set[0]][0] + '." style="margin-bottom:.8rem">Prebroj: ' + set[0] + '</div><div class="field">' + items.map(function (e, j) { return '<span style="left:' + (spots[j][0] + rnd(-2, 2)) + '%;top:' + (spots[j][1] + rnd(-3, 3)) + '%">' + e + '</span>'; }).join('') + '</div>'), TYPES.eye.c);
+    GLAS.next(['Prebroj ' + OKO[set[0]][0] + '.']);
+    show(frame('eye', p, '<div class="q d" style="margin-bottom:.8rem">Prebroj: ' + set[0] + '</div><div class="field">' + items.map(function (e, j) { return '<span style="left:' + (spots[j][0] + rnd(-2, 2)) + '%;top:' + (spots[j][1] + rnd(-3, 3)) + '%">' + e + '</span>'; }).join('') + '</div>'), TYPES.eye.c);
     await new Promise(function (r) { Timer(L === 1 ? 7 : 6, r); });
-    return choose('eye', p, { html: '<div class="q d" data-say="Koliko je bilo ' + OKO[set[0]][1] + '?">Koliko je bilo ' + set[0] + ' ?</div>', opts: numOpts(n, 2), time: 15 });
+    return choose('eye', p, { html: '<div class="q d" >Koliko je bilo ' + set[0] + ' ?</div>', say: ['Koliko je bilo ' + OKO[set[0]][1] + '?'], opts: numOpts(n, 2), time: 15 });
   },
   echo: function (p) {
     return new Promise(function (res) {
@@ -437,6 +437,7 @@ var GAMES = {
   },
   act: async function (p) {
     var w = draw('panto' + p.lvl, SADRZAJ.pantomima[p.lvl]);
+    GLAS.next(['Svi osim igrača zatvaraju oči!', 'Glumi ' + p.name + '.']);
     show('<div class="scr"><div class="big-ic">🙈</div><h2>Svi osim igrača zatvaraju oči!</h2><p class="lead">Glumi: ' + esc(p.name) + '. Niko drugi ne sme da vidi pojam.</p><button class="b main" data-af>Pokaži pojam</button></div>', TYPES.act.c);
     await clicked([$('.b', ov)]);
     show('<div class="scr tih"><p class="lead">Glumi ovo, bez reči i zvukova:</p><div class="huge d">' + esc(w) + '</div><button class="b main" data-af>Zapamćeno, sakrij</button></div>', TYPES.act.c);
@@ -450,7 +451,7 @@ var GAMES = {
     if (p.lvl === 1) {
       var x = draw('rec1', SADRZAJ.reci1).split('|'), i = rnd(0, x[0].length - 1), c = x[0][i], o = [c];
       while (o.length < 4) { var l = pick('АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ'.split('')); if (o.indexOf(l) < 0) o.push(l); }
-      return choose('word', p, { html: '<div class="big-ic">' + x[1] + '</div><div class="slots d">' + x[0].split('').map(function (ch, j) { return '<span class="' + (j === i ? '' : 'f') + '">' + (j === i ? '?' : ch) + '</span>'; }).join('') + '</div>', opts: o, info: 'Reč je ' + x[0] + '.', time: 35 });
+      return choose('word', p, { html: '<div class="big-ic">' + x[1] + '</div><div class="slots d">' + x[0].split('').map(function (ch, j) { return '<span class="' + (j === i ? '' : 'f') + '">' + (j === i ? '?' : ch) + '</span>'; }).join('') + '</div>', say: ['Koje slovo nedostaje?'], opts: o, info: 'Reč je ' + x[0] + '.', time: 35 });
     }
     return new Promise(function (res) {
       var x = draw('rec' + p.lvl, SADRZAJ.reci[p.lvl]).split('|'), w = x[0], at = 0, mix = shuffle(w.split('')), t;
@@ -573,7 +574,7 @@ var GAMES = {
     var x = draw('porodica', SADRZAJ.porodica).split('|');
     show('<div class="scr"><div class="big-ic">👪</div><p class="q d">' + esc(x[0]) + '</p><p class="lead">Vreme: ' + x[1] + ' sekundi</p><button class="b main" data-af>Spremni smo</button></div>', TYPES.fam.c);
     await clicked([$('.b', ov)]);
-    show(frame('fam', p, '<p class="q d">' + esc(x[0]) + '</p>'), TYPES.fam.c);
+    GLAS.next([]); show(frame('fam', p, '<p class="q d">' + esc(x[0]) + '</p>'), TYPES.fam.c);
     await new Promise(function (r) { Timer(+x[1], r); }); tone(880, .4);
     show('<div class="scr"><h2>Vreme! Jeste li uspeli?</h2><p class="lead">Budite pošteni.</p><div class="row"><button class="b main" data-af>Uspeli smo!</button><button class="b">Ovog puta ne</button></div></div>', TYPES.fam.c);
     var r = await clicked($$('.b', ov)); if (!r) sfx.ok(); else sfx.no();
@@ -585,13 +586,14 @@ var GAMES = {
 async function challenge(type, p) {
   var T = TYPES[type], fam = type === 'fam';
   show('<div class="scr"><div class="big-ic pop">' + T.i + '</div><h1>' + T.n + '</h1><p class="lead">' + T.d + '</p><p class="lead">' + (fam ? 'Ustanite, igraju svi!' : 'Igra: <b>' + esc(p.name) + '</b>') + '</p><button class="b main" data-af>Kreni</button></div>', T.c);
-  if (type !== 'fam') say(p, T.n + '. ' + T.d);
   await clicked([$('.b', ov)]); hush();
   var r = await GAMES[type](p), gain;
   p.tot[type] = (p.tot[type] || 0) + 1; if (r.ok) p.good[type] = (p.good[type] || 0) + 1;
   if (r.ok) burst('conf', 70);
   gain = fam ? (r.ok ? 'Svi dobijaju ⭐ 1, a vulkan se hladi.' : 'Vulkan se ne hladi, ali niko ništa ne gubi.') : (r.ok ? '⭐ 2 zvezdice!' : 'Vulkan se zagreva.');
-  show('<div class="scr"><h1 class="pop">' + (r.ok ? pick(['Bravo!', 'Tačno tako!', 'Sjajno!', 'Majstorski!']) : r.late ? 'Vreme je isteklo!' : pick(['Za dlaku!', 'Ovog puta ne!', 'Skoro!'])) + '</h1><p class="lead d" style="font-size:2rem">' + gain + '</p>' + (r.info ? '<p class="lead">' + esc(r.info) + '</p>' : '') + '<button class="b main" data-af>Dalje</button></div>', r.ok ? '#1f7a52' : '#7a4247');
+  var hl = r.ok ? pick(['Bravo!', 'Tačno tako!', 'Sjajno!', 'Majstorski!']) : r.late ? 'Vreme je isteklo!' : pick(['Za dlaku!', 'Ovog puta ne!', 'Skoro!']);
+  GLAS.next([hl].concat(r.say || [r.info], [gain === '⭐ 2 zvezdice!' ? 'Dobijaš 2 zvezdice!' : gain]));
+  show('<div class="scr"><h1 class="pop">' + hl + '</h1><p class="lead d" style="font-size:2rem">' + gain + '</p>' + (r.info ? '<p class="lead">' + esc(r.info) + '</p>' : '') + '<button class="b main" data-af>Dalje</button></div>', r.ok ? '#1f7a52' : '#7a4247');
   await clicked([$('.b', ov)]); hide();
   if (fam) { if (r.ok) { G.p.forEach(function (q) { q.stars++; }); await heat(-2); } }
   else if (r.ok) award(p, 2); else await heat(1);
@@ -609,18 +611,20 @@ var CHANCE = [
 ];
 async function chance(p) {
   var c = draw('iznenadjenje', CHANCE); sfx.zip();
+  GLAS.next([TEKST.karta(c)]);
   show('<div class="scr"><div class="big-ic pop">🎁</div><h1>' + c[0] + '</h1><p class="lead d" style="font-size:2rem">' + c[1] + '</p><button class="b main" data-af>Važi</button></div>', TYPES.chance.c);
   await clicked([$('.b', ov)]); hide(); await c[2](p);
 }
 async function turn() {
   var p = G.p[G.turn]; save(); hide(); hud(); placeTokens(); camera();
-  $('#bar').innerHTML = '<span class="who d">Na potezu: ' + esc(p.name) + '</span><button class="b main" data-af>Baci kockicu</button><button class="b small">Meni</button>'; GLAS.say(['Na potezu: ' + p.name]);
+  $('#bar').innerHTML = '<span class="who d">Na potezu: ' + esc(p.name) + '</span><button class="b main" data-af>Baci kockicu</button><button class="b small">Meni</button>'; GLAS.say([p.name + ' je na potezu.']);
   var bs = $$('#bar .b'); lockUntil = Date.now() + 350; focus(bs[0]);
   while (await clicked(bs) === 1) { await menu(); focus(bs[0]); }
   $('#bar').innerHTML = '<span class="who d" style="margin:0">' + esc(p.name) + ' baca…</span>';
   var n = await rollDice(); await walk(p, n); await sleep(250);
   if (p.pos === FINISH) {
     p.done = true; award(p, FINISH_STARS); G.last = true; sfx.win(); burst('conf', 120);
+    GLAS.next([p.name + ' je na cilju!', 'Ostali završavaju ovaj krug, a pobeđuje ko ima najviše zvezdica.']);
     show('<div class="scr">' + '<div class="big-ic pop">🏆</div><h1>' + esc(p.name) + ' na cilju!</h1><p class="lead">Dobija ⭐ ' + FINISH_STARS + ' zvezdica. Ostali završavaju ovaj krug, a pobeđuje ko ima najviše zvezdica.</p><button class="b main" data-af>Dalje</button></div>', '#33256e');
     await clicked([$('.b', ov)]); hide();
   } else {
@@ -648,6 +652,7 @@ async function finish() {
   store('partija', null); var s = G.p.slice().sort(function (a, b) { return b.stars - a.stars; }), top = s[0].stars, win = s.filter(function (p) { return p.stars === top; });
   function best(p) { var k = Object.keys(p.good).filter(function (t) { return t !== 'fam'; }).sort(function (a, b) { return p.good[b] - p.good[a]; })[0]; return k ? 'Najjači izazov: ' + TYPES[k].n : 'Hrabro do kraja'; }
   sfx.win(); burst('conf', 160);
+  GLAS.next([win.length > 1 ? 'Nerešeno!' : 'Pobedu odnosi ' + s[0].name + '!']);
   show('<div class="scr"><h1>' + (win.length > 1 ? 'Nerešeno!' : 'Pobeda: ' + esc(s[0].name) + '!') + '</h1><div class="pod">' + s.map(function (p) {
     return '<div>' + face(p.ch) + '<div class="st" style="min-height:' + (6.5 + 5 * (top ? p.stars / top : 0)) + 'rem"><b>' + esc(p.name) + '</b><span class="d">⭐ ' + p.stars + '</span>' + best(p) + '</div></div>';
   }).join('') + '</div><button class="b main" data-af>Početni ekran</button></div>', '#33256e');
@@ -699,9 +704,11 @@ function teamScreen(af) {
 }
 function begin(g) { if (window.GRAD) GRAD.on = false; $('#app').className = ''; buildBoard(); G = g; hud(); makeTokens(); turn(); setTimeout(function () { camera(true); }, 50); }
 
-window.TEKST = { OKO: OKO, TYPES: TYPES, CHANCE: CHANCE };
+// karta kao jedna rečenica: naslov, šta se radi i nagrada
+function karta(c) { var n = typeof c[2] === 'number' ? c[2] : 0; return c[0] + (/[.!?…]$/.test(c[0]) ? ' ' : '. ') + c[1] + (n ? ' Nagrada' + (c[3] ? ' za oboje' : '') + ' je ' + n + ' novčića.' : ''); }
+window.TEKST = { OKO: OKO, TYPES: TYPES, CHANCE: CHANCE, karta: karta };
 window.EKS = { $: $, $$: $$, rnd: rnd, pick: pick, sleep: sleep, shuffle: shuffle, esc: esc, load: load, store: store, TYPES: TYPES, GAMES: GAMES, CH: CH, face: face, sfx: sfx, tone: tone,
-  show: show, hide: hide, clicked: clicked, ask: ask, toast: toast, burst: burst, draw: draw, rollDice: rollDice, dieHtml: dieHtml, fit: fit, focus: focus, home: home, say: say, Timer: Timer, keys: function (f) { keys = f; },
+  show: show, hide: hide, clicked: clicked, ask: ask, toast: toast, burst: burst, draw: draw, rollDice: rollDice, dieHtml: dieHtml, fit: fit, focus: focus, home: home, Timer: Timer, keys: function (f) { keys = f; },
   sound: function (v) { if (v !== undefined) { sound = v; store('zvuk', v); } return sound; }, lock: function () { lockUntil = Date.now() + 350; } };
 // Taster Nazad u TV aplikaciji: vraća false samo na početnom ekranu, pa aplikacija tada izlazi.
 window.tvBack = function () {

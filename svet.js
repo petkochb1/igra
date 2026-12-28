@@ -13,8 +13,9 @@ var IDS = Object.keys(L);
 function img(id, cls) { return '<div class="ph ' + (cls || '') + '" style="background-image:url(foto-' + id + '.jpg)"></div>'; }
 function names(c) { return c.p.map(function (_, i) { return i; }).filter(function (i) { return i !== c.k; }); }
 function nm(c, i) { return esc(c.p[i].name); }
-function page(color, h, btns) { return E.ask('<div class="scr">' + h, btns, color); }
-async function count(text) {     // zajedničko „tri, dva, jedan“
+function page(color, h, btns, say) { if (say) GLAS.next(say); return E.ask('<div class="scr">' + h, btns, color); }
+async function count(text, say) {     // zajedničko „tri, dva, jedan“
+  if (say) GLAS.next(say);
   E.show('<div class="scr"><p class="lead" style="font-size:1.9rem">' + text + '</p><div class="cd d">3</div></div>', '#4b2a8c');
   for (var i = 3; i > 0; i--) { $('.cd').innerHTML = i; $('.cd').className = 'cd d'; void $('.cd').offsetWidth; $('.cd').className = 'cd d pop'; E.tone(440, .15); await sleep(900); }
   $('.cd').innerHTML = 'Sad!'; E.tone(880, .4); await sleep(1500);
@@ -24,7 +25,8 @@ async function who(c, title, sub, list, extra, color) {
   E.show('<div class="scr"><h2>' + title + '</h2><p class="lead">' + sub + '</p><div class="row ppl">' + people(c, list, extra) + '</div></div>', color || '#23306e');
   var a = await E.clicked($$('#ov .b')); return a < list.length ? list[a] : -1;
 }
-function play(html, color, sec) {     // ekran sa tajmerom; daje objekat za kraj
+function play(html, color, sec, say) {     // ekran sa tajmerom; daje objekat za kraj
+  if (say) GLAS.next(say);
   E.show('<div class="scr play"><div class="time"><i></i></div><div class="mid">' + html + '</div></div>', color);
   var o = {}; o.done = new Promise(function (r) { o.end = function (v) { if (o.t) o.t.stop(); r(v); }; }); o.t = E.Timer(sec, function () { r0(); }); function r0() { o.end(null); }
   return o;
@@ -38,10 +40,10 @@ M.signali = { n: 'Tajni signali', i: '📡', c: '#0f5c8c', d: 'Svako zna samo sv
   if (!o.length) o = [c.k];
   for (var i = 0; i < 4; i++) own.push(o[i % o.length]);
   for (var j = 0; j < Math.min(4, o.length); j++) {
-    await page('#0f5c8c', '<div class="big-ic">🙈</div><h2>Gleda samo ' + nm(c, o[j]) + '</h2><p class="lead">Svi ostali zatvaraju oči.</p>', ['Pokaži moj znak']);
+    await page('#0f5c8c', '<div class="big-ic">🙈</div><h2>Gleda samo ' + nm(c, o[j]) + '</h2><p class="lead">Svi ostali zatvaraju oči.</p>', ['Pokaži moj znak'], ['Gleda samo ' + c.p[o[j]].name + '. Svi ostali zatvaraju oči.']);
     await page('#0f5c8c', '<p class="lead tih">Kad ugledaš ovo, reci kapitenu smer:</p><div class="row">' + sy.map(function (s, n) { return own[n] === o[j] ? '<div class="rulec">' + s + '<b>' + A[dir[n]] + '</b></div>' : ''; }).join('') + '</div>', ['Zapamćeno, sakrij']);
   }
-  await page('#0f5c8c', '<div class="big-ic">🚋</div><h2>Vozi ' + nm(c, c.k) + '</h2><p class="lead">Govori samo onaj čiji je znak na ekranu. Kapiten sluša i pritiska strelicu.</p>', ['Krećemo']);
+  await page('#0f5c8c', '<div class="big-ic">🚋</div><h2>Vozi ' + nm(c, c.k) + '</h2><p class="lead">Govori samo onaj čiji je znak na ekranu. Kapiten sluša i pritiska strelicu.</p>', ['Krećemo'], ['Vozi ' + c.p[c.k].name + '.', 'Govori samo onaj čiji je znak na ekranu. Kapiten sluša i pritiska strelicu.']);
   var N = c.h ? 12 : 9, need = c.h ? 10 : 7, ok = 0, last = -1;
   for (i = 0; i < N; i++) {
     var n; do { n = rnd(0, 3); } while (n === last); last = n;
@@ -87,12 +89,14 @@ M.znamo = { n: 'Koliko se znamo', i: '💛', c: '#a83268', d: 'Jedna osoba tajno
   var o = names(c), t = o.length ? o.sort(function (a, b) { return (c.p[a].meta || 0) - (c.p[b].meta || 0); })[0] : c.k, need = c.h ? 3 : 2, ok = 0; c.p[t].meta = (c.p[t].meta || 0) + 1;
   for (var i = 0; i < 3; i++) {
     var q = draw('znam', ZNAM).split('|'), op = q.slice(1);
-    await page('#a83268', '<div class="big-ic">🙈</div><h2>Bira samo ' + nm(c, t) + '</h2><p class="lead">Ostali zatvaraju oči. Daljinac uzima ' + nm(c, t) + '.</p>', ['Pitaj me']);
+    await page('#a83268', '<div class="big-ic">🙈</div><h2>Bira samo ' + nm(c, t) + '</h2><p class="lead">Ostali zatvaraju oči. Daljinac uzima ' + nm(c, t) + '.</p>', ['Pitaj me'], ['Bira samo ' + c.p[t].name + '. Svi ostali zatvaraju oči.']);
+    GLAS.next([q[0]].concat(op));
     E.show('<div class="scr"><p class="lead">Iskreno, o sebi:</p><div class="q d">' + q[0] + '</div><div class="opts">' + op.map(function (x) { return '<button class="b">' + x + '</button>'; }).join('') + '</div></div>', '#a83268');
     var s = await E.clicked($$('#ov .b'));
+    GLAS.next(['Šta bira ' + c.p[t].name + '? Dogovorite se, pa pritisnite.']);
     E.show('<div class="scr"><p class="lead">Šta je izabrao igrač ' + nm(c, t) + '? Dogovorite se, pa pritisnite. (' + ok + ' od ' + need + ')</p><div class="q d">' + q[0] + '</div><div class="opts">' + op.map(function (x) { return '<button class="b">' + x + '</button>'; }).join('') + '</div></div>', '#7a2a8c');
     var b = $$('#ov .b'), g = await E.clicked(b); b[s].classList.add('good'); if (g !== s) b[g].classList.add('bad'); if (g === s) { ok++; sfx.ok(); } else sfx.no(); await sleep(1500);
-    if (g !== s) await page('#7a2a8c', '<h2>Novo saznanje!</h2><p class="lead">' + nm(c, t) + ' bira: <b>' + op[s] + '</b>.<br>Pitajte zašto.</p>', ['Saslušali smo']);
+    if (g !== s) await page('#7a2a8c', '<h2>Novo saznanje!</h2><p class="lead">' + nm(c, t) + ' bira: <b>' + op[s] + '</b>.<br>Pitajte zašto.</p>', ['Saslušali smo'], ['Novo saznanje! Pitajte zašto.']);
     if (ok >= need || ok + 2 - i < need) break;
   }
   return ok >= need;
@@ -103,8 +107,8 @@ M.misao = { n: 'Ista misao', i: '🧲', c: '#4b2a8c', d: 'Bez ijedne reči svi t
   var pts = 0, need = c.h ? 4 : 3, two = c.p.length < 3; if (two) need = c.h ? 6 : 4;
   for (var i = 0; i < 3; i++) {
     var q = draw('misao', MISAO).split('|');
-    var g = play('<p class="lead">Bez priče i bez znakova! Izaberi broj u sebi.</p><div class="q d">' + q[0] + '</div><div class="opts nums">' + q.slice(1).map(function (x, n) { return '<div class="b"><b>' + (n + 1) + '</b> ' + x + '</div>'; }).join('') + '</div>', '#4b2a8c', 9); await g.done;
-    await count('Na „sad“ svi pokazuju broj prstima:<br>' + q.slice(1).map(function (x, n) { return (n + 1) + ' ' + x; }).join(' &nbsp; '));
+    var g = play('<p class="lead">Bez priče i bez znakova! Izaberi broj u sebi.</p><div class="q d">' + q[0] + '</div><div class="opts nums">' + q.slice(1).map(function (x, n) { return '<div class="b"><b>' + (n + 1) + '</b> ' + x + '</div>'; }).join('') + '</div>', '#4b2a8c', 9, ['Bez priče i bez znakova! Izaberi broj u sebi.', q[0]].concat(q.slice(1))); await g.done;
+    await count('Na „sad“ svi pokazuju broj prstima:<br>' + q.slice(1).map(function (x, n) { return (n + 1) + ' ' + x; }).join(' &nbsp; '), ['Na „sad“ svi pokazuju broj prstima.']);
     var r = await page('#4b2a8c', '<h2>Koliko vas je pokazalo isti broj?</h2><p class="lead">Poeni: ' + pts + ' od ' + need + '</p>', two ? ['Isti broj', '', 'Različite'] : ['Svi isti', 'Svi osim jednog', 'Manje']);
     pts += [2, 1, 0][r]; if (r < 2) sfx.ok(); else sfx.no();
     if (pts >= need || pts + (2 - i) * 2 < need) break;
@@ -152,6 +156,7 @@ M.slika = { n: 'Otkrij Beograd', i: '📷', c: '#23306e', d: 'Fotografija je skr
   var set = shuffle(IDS).slice(0, 2), max = c.h ? 3 : 5;
   for (var r = 0; r < 2; r++) {
     var id = set[r], op = shuffle([id].concat(shuffle(IDS.filter(function (x) { return x !== id; })).slice(0, 3))), left = max, n = c.k;
+    GLAS.next(['Šta je na slici?']);
     E.show('<div class="scr"><div class="rule d" id="sl"></div><div class="hidep" style="background-image:url(foto-' + id + '.jpg)">' + '<button class="b"></button>'.repeat(12) + '</div><div class="opts four">' + op.map(function (o) { return '<button class="b" data-o="' + o + '">' + L[o][0] + '</button>'; }).join('') + '</div></div>', '#23306e');
     var lab = function () { $('#sl').innerHTML = 'Slika ' + (r + 1) + ' od 2. ' + (left ? 'Pločicu bira ' + nm(c, n) + '. Ostalo: ' + left : 'Nema više pločica. Dogovorite se!'); }; lab();
     var a = await new Promise(function (res) {
