@@ -130,7 +130,7 @@ document.addEventListener('keydown', function (e) {
   if (keys && keys(k)) return;
   if (k !== 'OK') return nav(k);
   if (e.repeat || Date.now() < lockUntil) return;      // štiti od duplog pritiska
-  if (typing && window.TVAPP) { var nn = window.prompt('Ime igrača', a.value); if (nn) { a.value = nn.slice(0, 10); a.oninput(); } return; }
+  if (typing && window.TVAPP) { var nn = window.prompt('Име играча', a.value); if (nn) { a.value = cyr(nn).slice(0, 10); a.oninput(); } return; }
   if (typing) return nav('D');
   if (a && focusables().indexOf(a) >= 0) a.click(); else focus(focusables()[0]);
 });
@@ -225,7 +225,7 @@ function buildBoard() {
     var a = PTS[k], b = PTS[PORTALS[k]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     return '<path d="M' + a + 'Q' + mx + ' ' + (my - 40) + ' ' + b + '" stroke="#c9b8ff" stroke-width="9" stroke-dasharray="2 20" stroke-linecap="round" fill="none"/>';
   }).join('');
-  $('#art').innerHTML = '<svg viewBox="0 0 1600 700" text-anchor="middle" font-family="Titan One,Nunito,sans-serif">' +
+  $('#art').innerHTML = '<svg viewBox="0 0 1600 700" text-anchor="middle" font-family="Rubik,Nunito,sans-serif">' +
     '<rect x="-1500" y="-900" width="2100" height="2500" fill="#1f7a52"/><rect x="1100" y="-900" width="2100" height="2500" fill="#33256e"/>' +
     '<path d="M512-900V0q-34 90 4 180t-6 180 8 180-6 160V1600h670V700q-26-90 4-180t-6-180 6-180-4-160V-900z" fill="#1682ad"/>' +
     '<path d="M512-900V0q-34 90 4 180t-6 180 8 180-6 160V1600" fill="none" stroke="#f3d98b" stroke-width="22"/>' +
@@ -348,15 +348,15 @@ function numOpts(ok, spread) {
 function choose(type, p, o) {       // opts[0] je uvek tačan odgovor
   return new Promise(function (res) {
     var ok = String(o.opts[0]), opts = shuffle(o.opts.map(String));
-    show(frame(type, p, o.html + '<div class="opts">' + opts.map(function (x) { return '<button class="b">' + esc(x) + '</button>'; }).join('') + '</div>' +
+    show(frame(type, p, o.html + '<div class="opts">' + opts.map(function (x) { return '<button class="b" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
       (p.help ? '<div class="row"><button class="b small" id="help">Pomoć porodice: izbaci dva pogrešna</button></div>' : '')), TYPES[type].c);
     var bs = $$('.opts .b', ov), done = false;
     if (o.say) say(p, o.say);
     var t = Timer(o.time, function () { end(null); });
     async function end(b) {
       if (done) return; done = true; t.stop(); hush();
-      var good = !!b && b.textContent === ok;
-      bs.forEach(function (x) { if (x.textContent === ok) x.classList.add('good'); else if (x === b) x.classList.add('bad'); else x.disabled = true; });
+      var good = !!b && b.getAttribute('data-v') === ok;
+      bs.forEach(function (x) { if (x.getAttribute('data-v') === ok) x.classList.add('good'); else if (x === b) x.classList.add('bad'); else x.disabled = true; });
       if (good) sfx.ok(); else sfx.no();
       await sleep(1300); res({ ok: good, late: !b, info: (good ? '' : 'Tačan odgovor: ' + ok + '. ') + (o.info || '') });
     }
@@ -364,7 +364,7 @@ function choose(type, p, o) {       // opts[0] je uvek tačan odgovor
     var h = $('#help', ov);
     if (h) h.onclick = function () {
       p.help = false; h.style.visibility = 'hidden'; sfx.zip();
-      shuffle(bs.filter(function (b) { return b.textContent !== ok; })).slice(0, 2).forEach(function (b) { b.disabled = true; });
+      shuffle(bs.filter(function (b) { return b.getAttribute('data-v') !== ok; })).slice(0, 2).forEach(function (b) { b.disabled = true; });
       focus(focusables()[0]);
     };
   });
@@ -458,7 +458,7 @@ var GAMES = {
   word: function (p) {
     if (p.lvl === 1) {
       var x = draw('rec1', SADRZAJ.reci1).split('|'), i = rnd(0, x[0].length - 1), c = x[0][i], o = [c];
-      while (o.length < 4) { var l = pick('ABVGDEZIJKLMNOPRSTUČŠŽ'.split('')); if (o.indexOf(l) < 0) o.push(l); }
+      while (o.length < 4) { var l = pick('АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ'.split('')); if (o.indexOf(l) < 0) o.push(l); }
       return choose('word', p, { html: '<div class="big-ic">' + x[1] + '</div><div class="slots d">' + x[0].split('').map(function (ch, j) { return '<span class="' + (j === i ? '' : 'f') + '">' + (j === i ? '?' : ch) + '</span>'; }).join('') + '</div>', opts: o, info: 'Reč je ' + x[0] + '.', time: 35 });
     }
     return new Promise(function (res) {
@@ -513,7 +513,7 @@ var GAMES = {
         if (flash > 0) { c.fillStyle = fcol; c.fillRect(0, H - 8, W, 8); }
         bx += (lane - bx) * Math.min(1, dt * 18);
         var by = H - R * 1.5, sp = H / [0, 3.6, 3, 2.5][L];
-        c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = Math.round(R * .95) + 'px "Titan One",Nunito,sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(R * .95) + 'px Rubik,Nunito,sans-serif';
         items = items.filter(function (o) {
           o.y += sp * dt;
           if (o.y > by - R * .4 && o.y < by + R * .8 && o.l === lane) {
@@ -687,7 +687,7 @@ async function expedition() {
 }
 function teamScreen(af) {
   show('<div class="scr home"><h2>Ko igra?</h2><p class="lead" style="margin:.3rem auto .4rem">Pritisni lik da ga promeniš. U „Našem Beogradu“ svaki lik ima svoju moć.</p><div class="cards">' + team.map(function (p, i) {
-    return '<div class="card"><button class="b ch" data-a="ch" data-i="' + i + '" aria-label="Promeni lika">' + face(p.ch) + '</button><input class="in" maxlength="10" data-i="' + i + '" aria-label="Ime" value="' + esc(p.name) + '"><button class="b small" data-a="lvl" data-i="' + i + '">' + LEVELS[p.lvl] + '</button>' + (team.length > 1 ? '<button class="b small" data-a="del" data-i="' + i + '">Ukloni</button>' : '') + '</div>';
+    return '<div class="card"><button class="b ch" data-a="ch" data-i="' + i + '" aria-label="Promeni lika">' + face(p.ch) + '</button><input class="in" maxlength="10" data-i="' + i + '" aria-label="Име" value="' + esc(cyr(p.name)) + '"><button class="b small" data-a="lvl" data-i="' + i + '">' + LEVELS[p.lvl] + '</button>' + (team.length > 1 ? '<button class="b small" data-a="del" data-i="' + i + '">Ukloni</button>' : '') + '</div>';
   }).join('') + '</div><div class="row"><button class="b main" data-a="ok" data-af>Gotovo</button>' + (team.length < 6 ? '<button class="b" data-a="add">Dodaj igrača</button>' : '') + '</div></div>', '#0e3b33');
   function sel(a, i) { return $('[data-a="' + a + '"][data-i="' + i + '"]', ov); }
   if (af) focus(sel(af[0], af[1]));
@@ -713,7 +713,7 @@ window.EKS = { $: $, $$: $$, rnd: rnd, pick: pick, sleep: sleep, shuffle: shuffl
 // Taster Nazad u TV aplikaciji: vraća false samo na početnom ekranu, pa aplikacija tada izlazi.
 window.tvBack = function () {
   if ($('.covers', ov) && !ov.hidden) return false;
-  var m = $$(ov.hidden ? '#bar .b' : '#ov button.b').filter(function (b) { return (ov.hidden ? /^Meni$/ : /^(Nazad|Gotovo|Jasno|Odustani|Ne sad)/).test(b.textContent); })[0];
+  var m = $$(ov.hidden ? '#bar .b' : '#ov button.b').filter(function (b) { return (ov.hidden ? /^Мени$/ : /^(Назад|Готово|Јасно|Одустани|Не сад)/).test(b.textContent); })[0];
   if (m) m.click(); else toast('Prvo završite ovaj deo.', 1500); return true;
 };
 buildBoard(); resize(); addEventListener('resize', resize); home();

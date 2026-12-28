@@ -75,7 +75,7 @@ M.toranj = { n: 'Porodični toranj', i: '🏗', c: '#2a5a8a', d: 'Redom spuštat
       x.fillStyle = '#7cc4ea'; x.fillRect(0, 0, W, H); x.fillStyle = '#4f9a5c'; var want = Math.max(0, (st.length - 5) * bh); off += (want - off) * .1; x.fillRect(0, H - bh * .5 + off, W, H);
       st.forEach(function (b, i) { var y = H - bh * (i + 1.5) + off; if (y > H) return; x.fillStyle = b.c; x.fillRect(b.x, y, b.w, bh - 3); x.fillStyle = 'rgba(27,23,64,.28)'; for (var q = b.x + 8; q < b.x + b.w - 14; q += 26) x.fillRect(q, y + bh * .28, 12, bh * .4); });
       if (!over) { var u = (Math.sin((now - cur.s) / 1000 * cur.v * 3.1 - 1.57) + 1) / 2; cur.x = u * (W - cur.w); var y = H - bh * (st.length + 1.9) + off; x.strokeStyle = '#1b1740'; x.lineWidth = 3; x.beginPath(); x.moveTo(cur.x + cur.w / 2, 0); x.lineTo(cur.x + cur.w / 2, y); x.stroke(); x.fillStyle = cur.c; x.fillRect(cur.x, y, cur.w, bh - 3); }
-      if (msg && mt-- > 0) { x.fillStyle = '#1b1740'; x.font = Math.round(bh * .6) + 'px "Titan One",Nunito,sans-serif'; x.textAlign = 'center'; x.fillText(msg, W / 2, bh * .9); }
+      if (msg && mt-- > 0) { x.fillStyle = '#1b1740'; x.font = '900 ' + Math.round(bh * .6) + 'px "Rubik",Nunito,sans-serif'; x.textAlign = 'center'; x.fillText(cyr(msg), W / 2, bh * .9); }
       requestAnimationFrame(loop);
     })(performance.now());
   });
@@ -285,7 +285,7 @@ async function start(team) {
 }
 async function info() {
   var i = await page('#0e3b33', '<h2>Za roditelje</h2><p class="lead" style="text-align:left;max-width:52rem;font-size:1.15rem"><b>Prvo sam, pa zajedno.</b> Deca lakše popuste većini kad odgovaraju javno, pa svi biraju u sebi i pokazuju istovremeno. Manjina govori prva.<br><b>Zavisimo jedni od drugih.</b> U Tajnim signalima svako zna samo deo. Bez slušanja se ne može proći.<br><b>Poverenje i javno dobro.</b> U Bateriji se svima isplati da daju, ali svako je u iskušenju da ćuti.<br><b>Interes, a ne pozicija.</b> U Dogovoru pomaže pitanje „Šta je tebi važno?“.<br><b>Posledice stižu kasnije.</b> Zato raskrsnice imaju nastavak posle dva kruga.<br><br>Najviše vredi razgovor. Pitajte „Kako si to odlučio?“, a ne „Zašto nisi tačno?“. I vi ponekad promenite mišljenje pred decom.</p>', ['Nazad', 'Autori fotografija']);
-  if (i === 1) await page('#0e3b33', '<h2>Fotografije</h2><p class="lead" style="font-size:1rem;text-align:left;max-width:56rem">Izvor je Wikimedia Commons. Slike su smanjene i isečene, a u igri i zatamnjene.<br><br>' + IDS.map(function (k) { var f = FOTO[k]; return '<b>' + L[k][0] + '</b>: ' + (f ? '<a href="' + f.u + '" target="_blank" rel="noopener">' + esc(f.a) + '</a>, ' + f.l : ''); }).join('<br>') + '</p>', ['Nazad']);
+  if (i === 1) await page('#0e3b33', '<h2>Fotografije</h2><p class="lead" style="font-size:1rem;text-align:left;max-width:56rem">Izvor je Wikimedia Commons. Slike su smanjene i isečene, a u igri i zatamnjene.<br><br>' + IDS.map(function (k) { var f = FOTO[k]; return '<b>' + L[k][0] + '</b>: ' + (f ? '<a href="' + f.u + '" target="_blank" rel="noopener" class="lat">' + esc(f.a) + '</a>, <span class="lat">' + f.l + '</span>' : ''); }).join('<br>') + '</p>', ['Nazad']);
   E.home();
 }
 window.SVET = { start: start, info: info, M: M, run: run, img: img };
