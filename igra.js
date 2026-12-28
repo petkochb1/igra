@@ -73,12 +73,10 @@ var sfx = {
   win: function () { [523, 523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { tone(f, .26, 'triangle', i * .14, .2); }); },
   zip: function () { for (var i = 0; i < 9; i++) tone(280 + i * 90, .08, 'sine', i * .045); }
 };
-// Čitanje pitanja naglas, samo ako uređaj ima glas za srpski ili srodan jezik.
+// Čitanje naglas samo ako postoji prirodan srpski glas (npr. Microsoft Edge "Natural").
+// Robotski sistemski glasovi i zamene na drugim jezicima se namerno ne koriste.
 function voice() {
-  try {
-    var v = speechSynthesis.getVoices();
-    return v.filter(function (x) { return /^sr/i.test(x.lang); })[0] || v.filter(function (x) { return /^(bs|hr)/i.test(x.lang); })[0];
-  } catch (e) { return null; }
+  try { return speechSynthesis.getVoices().filter(function (x) { return /^sr/i.test(x.lang) && /natural/i.test(x.name); })[0]; } catch (e) { return null; }
 }
 function say(p, text) {
   var v = sound && p.lvl === 1 && voice();
